@@ -151,6 +151,98 @@ button{font:inherit;cursor:pointer}
   <p class="note" style="margin-top:10px">Monkey Bank considera esvaziar perto do limite. Para farm de XP de paragon: fazenda também recebe uma fatia do XP do round, mas o dinheiro extra vira mais cópias da torre alvo.</p></div>
 </div></section>
 
+<style>
+#xp,#ach{display:none}
+.xhero{background:linear-gradient(135deg,#2c8be0,#1f5fb3);color:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 6px 0 #17437e}
+.xhero h2{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05}.xhero p{margin:6px 0 0;font-weight:700;max-width:65ch}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.rule b.k{display:block;font:400 26px "Luckiest Guy";color:#2c8be0;line-height:1.1}
+.rule p{margin:4px 0 0;font-size:15px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.calc{grid-template-columns:minmax(0,1fr)}}
+.field{display:grid;gap:6px;margin-bottom:12px}.field>span{font-weight:900;font-size:14px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.chips2 button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:900;padding:0 12px}
+.chips2 button[aria-pressed=true]{background:#2c8be0;border-color:#17437e;color:#fff}
+.field input[type=range]{width:100%;accent-color:#2c8be0}
+.tog{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:800}.tog input{width:22px;height:22px;accent-color:#2c8be0}
+.res{background:linear-gradient(160deg,#103a6b,#1f5fb3);color:#fff;border-radius:16px;padding:16px}
+.res .big2{font:400 clamp(34px,6vw,48px) "Luckiest Guy";line-height:1}
+.res .lbl2{font-size:13px;font-weight:800;opacity:.85}
+.res .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-top:1px solid rgba(255,255,255,.2);padding:8px 0;font-size:15px}
+.res .row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp{display:grid;gap:8px}
+.cmp .br{grid-template-columns:170px minmax(0,1fr) 92px}
+@media(max-width:600px){.cmp .br{grid-template-columns:110px minmax(0,1fr) 78px}}
+.verdict{border-left:6px solid #2fae4f;background:light-dark(#eefbf1,#16301e);border-radius:10px;padding:10px 12px;margin-top:10px;font-weight:700}
+</style>
+<section id="xp"><div class="fm">
+ <div class="xhero"><h2>XP: torres, conta e Monkey Knowledge</h2><p>Como o jogo distribui o XP, quanto cada modo rende e o melhor jeito de farmar, inclusive quando vale ficar no freeplay.</p></div>
+
+ <div class="rules">
+  <div class="rule"><b class="k">Round fixo</b><p>Cada round dá uma quantidade fixa de XP. Não importa quantos balões você estoura.</p></div>
+  <div class="rule"><b class="k">Divide pelo $</b><p>O XP do round vai para os tipos de torre colocados, proporcional ao dinheiro investido em cada tipo. Não divida: quase todo o dinheiro na torre que quer upar.</p></div>
+  <div class="rule"><b class="k">Mapa ×1,3</b><p>Intermediate ×1,1 · Advanced ×1,2 · Expert ×1,3. Vale para torre, conta e herói.</p></div>
+  <div class="rule"><b class="k">Freeplay 30%</b><p>Depois de vencer, cada round dá 30% do XP até o round 100 e só 10% depois do 100.</p></div>
+  <div class="rule"><b class="k">+8% / +5%</b><p>Monkey Education: +8% para as torres. Elite Military Training: +5% para militares. Não funcionam no CHIMPS.</p></div>
+  <div class="rule"><b class="k">Nível = MK</b><p>A partir do nível 30, cada nível dá 1 ponto de knowledge (menos 33 e 36). O nível máximo subiu para 170 no patch 58.</p></div>
+ </div>
+
+ <div class="fc"><h3>Calculadora de XP por partida</h3>
+  <div class="calc">
+   <div>
+    <div class="field"><span>Modo</span><div class="chips2" id="xmode"></div></div>
+    <div class="field"><span>Dificuldade do mapa</span><div class="chips2" id="xmap"></div></div>
+    <div class="field"><span>Freeplay depois de vencer: até o round <b id="xfpv"></b></span><input type="range" id="xfp" min="0" max="140" step="1" aria-label="Até que round jogar no freeplay"></div>
+    <div class="field"><span>Dinheiro na torre que você quer upar: <b id="xsharev"></b></span><input type="range" id="xshare" min="10" max="100" step="5" aria-label="Porcentagem do dinheiro na torre alvo"></div>
+    <label class="tog"><input type="checkbox" id="xedu">Tenho Monkey Education (+8%)</label>
+    <label class="tog"><input type="checkbox" id="xmil">É torre militar e tenho Elite Military Training (+5%)</label>
+    <div class="field"><span>XP que falta para destravar (opcional)</span><input id="xneed" inputmode="numeric" placeholder="ex.: 450000" style="min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font-size:16px;padding:0 12px"></div>
+   </div>
+   <div class="res" id="xres" aria-live="polite"></div>
+  </div>
+ </div>
+
+ <div class="fc"><h3>Qual modo rende mais (mapa Expert)</h3>
+  <p class="note" style="margin:0 0 10px">XP total de uma partida inteira, sem knowledges. A parte clara é o que o freeplay acrescenta jogando até o round 100.</p>
+  <div class="cmp" id="xcmp"></div>
+ </div>
+
+ <div class="fc"><h3>Melhor cenário para farmar</h3><ul>
+  <li><b>Mapa Expert</b> sempre que conseguir (×1,3). A wiki aponta o <b>Dark Castle</b> como o Expert mais fácil. Medalha nova no mesmo mapa ainda dá Monkey Money.</li>
+  <li><b>Impoppable é o campeão:</b> vai até o round 100 com XP cheio, os rounds que mais pagam.</li>
+  <li><b>Deflation</b> é o mais rápido para upar uma torre fraca: você começa no round 31 com dinheiro fixo e coloca tudo na torre alvo logo de cara (100% do XP para ela).</li>
+  <li><b>Freeplay até o 100: vale.</b> Vencer no Easy ou Medium e seguir até o 100 rende mais por round do que começar outra partida no mesmo modo. No Hard, os rounds 81–100 rendem quase o mesmo por round que uma partida Hard nova.</li>
+  <li><b>Depois do 100: pare.</b> O XP cai para 10%. Reinicie.</li>
+  <li><b>Não divida torre.</b> Herói não entra na divisão (o XP dele é separado). Fazenda e suporte entram, proporcional ao que custaram.</li>
+  <li><b>Torre vendida</b> antes do fim do round não recebe o XP daquele round.</li>
+ </ul></div>
+</div></section>
+
+<style>
+.ahero{background:linear-gradient(135deg,#8e44ad,#5d1d72);color:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 6px 0 #3a0f49;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.ahero h2{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05}.ahero p{margin:6px 0 0;font-weight:700}
+.ahero .tot{font:400 44px "Luckiest Guy";text-align:center;line-height:1}.ahero .tot small{display:block;font:800 13px Nunito}
+.pbar{height:14px;border-radius:8px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:10px;grid-column:1/-1}.pbar i{display:block;height:100%;background:#ffd23f;border-radius:8px;transition:width .3s}
+.alist{display:grid;gap:10px}
+.ach{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.ach input{position:absolute;opacity:0;pointer-events:none}
+.ach .box{width:48px;height:48px;border-radius:12px;border:3px solid var(--line);display:grid;place-items:center;font:400 20px "Luckiest Guy";color:var(--mute)}
+.ach.done{border-color:#2fae4f;background:light-dark(#eefbf1,#16301e)}
+.ach.done .box{background:#2fae4f;border-color:#1d7a35;color:#fff}
+.ach:focus-within{outline:3px solid #ffd23f;outline-offset:2px}
+.ach h4{margin:0;font-size:17px;font-weight:900}.ach .req{margin:2px 0 4px;font-size:14px;font-weight:700}
+.ach .tip{margin:0;font-size:14px;color:var(--mute)}
+.ach .pts{display:inline-block;background:#ffd23f;color:#3a2200;border-radius:8px;padding:0 8px;font-size:12px;font-weight:900;margin-left:6px;vertical-align:2px}
+</style>
+<section id="ach"><div class="fm">
+ <div class="ahero"><div><h2>Conquistas que dão Monkey Knowledge</h2><p>São 10 conquistas, 15 pontos ao todo. Marque as que já tem: fica salvo neste navegador.</p></div>
+  <div class="tot"><span id="atot">0</span>/15<small>pontos</small></div><div class="pbar"><i id="abar"></i></div></div>
+ <div class="alist" id="alist"></div>
+ <p class="note">Lista e recompensas: bloon.games e Blooncyclopedia. Algumas dicas são sugestões minhas, sem garantia de que sejam o caminho oficial.</p>
+</div></section>
+
   </section>
 
 <style>
@@ -355,7 +447,7 @@ const rtxt=r=>r==null?'?':(r%1?String(r).replace('.',','):r);
 
 let owned=new Set(PRINT),hist=[],tab='x',sel=null;
 try{tab=localStorage.getItem('mk.tab')||'x';const L=JSON.parse(localStorage.getItem('mk.v2')||'null');if(L){owned=new Set(L.owned.filter(id=>BY[id]));my=L.my||{}}}catch(e){}
-{const k=location.hash.slice(1);if(TREES[k]||k==='prio'||k==='farm')tab=k;}
+{const k=location.hash.slice(1);if(TREES[k]||['prio','farm','xp','ach'].includes(k))tab=k;}
 
 const inv=(t,row)=>N.filter(n=>n.t===t&&n.row<row&&owned.has(n.id)).length;
 function status(n){
@@ -376,12 +468,12 @@ function renderTabs(){
   document.getElementById('tabs').innerHTML=ORDER.map(t=>{
     const all=N.filter(n=>n.t===t),h=all.filter(n=>owned.has(n.id)).length;
     return`<button class="tab" role="tab" aria-selected="${t===tab}" data-t="${t}" style="${t===tab?'':'border-bottom:4px solid '+TREES[t].c}">${TREES[t].n}<small>${h}/${all.length}</small></button>`}).join('')+
-    `<button class="tab" role="tab" aria-selected="${tab==='prio'}" data-t="prio">Prioridades</button><button class="tab" role="tab" aria-selected="${tab==='farm'}" data-t="farm">Fazenda</button>`;
+    `<button class="tab" role="tab" aria-selected="${tab==='prio'}" data-t="prio">Prioridades</button><button class="tab" role="tab" aria-selected="${tab==='farm'}" data-t="farm">Fazenda</button><button class="tab" role="tab" aria-selected="${tab==='xp'}" data-t="xp">XP</button><button class="tab" role="tab" aria-selected="${tab==='ach'}" data-t="ach">Conquistas</button>`;
 }
 
 function renderTree(){
   const board=document.getElementById('board');
-  const fm=tab==='farm';document.getElementById('farm').style.display=fm?'block':'none';document.getElementById('prio').hidden=fm;document.querySelector('.side').hidden=fm;document.querySelector('.wrap').style.gridTemplateColumns=fm?'minmax(0,1fr)':'';
+  const fm=['farm','xp','ach'].includes(tab);['farm','xp','ach'].forEach(p=>document.getElementById(p).style.display=tab===p?'block':'none');document.getElementById('prio').hidden=fm;document.querySelector('.side').style.display=fm?'none':'';document.querySelector('.wrap').style.gridTemplateColumns=fm?'minmax(0,1fr)':'';
   if(tab==='prio'||fm){board.hidden=true;return}
   board.hidden=false;
   const T=TREES[tab],RY=T.ry,nodes=N.filter(n=>n.t===tab),maxRow=Math.max(...nodes.map(n=>n.row));
@@ -551,6 +643,76 @@ function renderPlan(){
 document.getElementById('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dif=+b.dataset.d;try{localStorage.setItem('mk.dif',dif)}catch(_){}renderPlan()});
 renderPlan();
 
+const XPR=r=>r<=20?20*r+20:r<=50?40*(r-20)+420:90*(r-50)+1620;
+const XMODES=[['Easy',1,40],['Medium',1,60],['Hard',3,80],['Impoppable',6,100],['Deflation',31,60],['CHIMPS',6,100]];
+const XMAPS=[['Beginner',1],['Intermediate',1.1],['Advanced',1.2],['Expert',1.3]];
+const XS={m:3,mp:3,fp:100,sh:90,edu:true,mil:false,need:''};
+try{Object.assign(XS,JSON.parse(localStorage.getItem('mk.xp')||'{}'))}catch(e){}
+const nf=n=>Math.round(n).toLocaleString('pt-BR');
+function xpGame(m,mp,fp){const [,a,b]=XMODES[m],mul=XMAPS[mp][1];let base=0,free=0;for(let r=a;r<=b;r++)base+=XPR(r);for(let r=b+1;r<=fp;r++)free+=XPR(r)*(r<=100?.3:.1);return{base:base*mul,free:free*mul,rounds:Math.max(b,fp)-a+1,a,b}}
+function renderXP(){
+  const fpI=document.getElementById('xfp');if(!fpI)return;
+  document.getElementById('xmode').innerHTML=XMODES.map((m,i)=>`<button aria-pressed="${i===XS.m}" data-i="${i}">${m[0]}</button>`).join('');
+  document.getElementById('xmap').innerHTML=XMAPS.map((m,i)=>`<button aria-pressed="${i===XS.mp}" data-i="${i}">${m[0]} ×${String(m[1]).replace('.',',')}</button>`).join('');
+  const b=XMODES[XS.m][2];fpI.min=b;if(XS.fp<b)XS.fp=b;fpI.value=XS.fp;
+  document.getElementById('xfpv').textContent=XS.fp===b?`${b} (sem freeplay)`:XS.fp;
+  document.getElementById('xshare').value=XS.sh;document.getElementById('xsharev').textContent=XS.sh+'%';
+  const chimps=XMODES[XS.m][0]==='CHIMPS';
+  const e=document.getElementById('xedu'),ml=document.getElementById('xmil');e.checked=XS.edu;ml.checked=XS.mil;e.disabled=ml.disabled=chimps;
+  document.getElementById('xneed').value=XS.need;
+  const g=xpGame(XS.m,XS.mp,XS.fp),bonus=chimps?1:(1+(XS.edu?.08:0)+(XS.mil?.05:0));
+  const tower=(g.base+g.free)*XS.sh/100*bonus,acct=g.base+g.free,per=tower/g.rounds;
+  const need=parseInt(String(XS.need).replace(/\D/g,''))||0;
+  const g2=xpGame(XS.m,XS.mp,XMODES[XS.m][2]),fpRounds=XS.fp-XMODES[XS.m][2];
+  const fpPer=fpRounds>0?g.free/fpRounds:0,newPer=g2.base/(g2.b-g2.a+1);
+  let verdict='';
+  if(XS.fp>100)verdict='Depois do round 100 o XP cai para 10%: pare no 100 e comece outra partida.';
+  else if(fpRounds>0)verdict=fpPer>=newPer*.95?`Freeplay até o ${XS.fp} vale: rende ~${nf(fpPer)} por round, contra ~${nf(newPer)} por round de uma partida nova neste modo.`:`Freeplay rende ~${nf(fpPer)} por round, menos que os ~${nf(newPer)} de uma partida nova neste modo: melhor reiniciar.`;
+  else if(XS.m<2)verdict=`Vale seguir no freeplay até o 100: rende mais por round do que começar outra partida em ${XMODES[XS.m][0]}.`;
+  document.getElementById('xres').innerHTML=`<div class="lbl2">XP para a torre alvo nesta partida</div><div class="big2">${nf(tower)}</div>
+   <div class="row"><span>XP de conta (nível)</span><b>${nf(acct)}</b></div>
+   <div class="row"><span>Rounds jogados</span><b>${g.rounds} (do ${g.a} ao ${Math.max(g.b,XS.fp)})</b></div>
+   <div class="row"><span>Média por round para a torre</span><b>${nf(per)}</b></div>
+   ${g.free?`<div class="row"><span>Parte do freeplay</span><b>${nf(g.free*XS.sh/100*bonus)}</b></div>`:''}
+   ${need?`<div class="row"><span>Partidas assim para destravar</span><b>${Math.ceil(need/tower)}</b></div>`:''}
+   ${chimps?'<div class="row"><span>CHIMPS desliga os knowledges</span><b>sem +8%</b></div>':''}
+   ${verdict?`<div class="verdict" style="color:var(--ink)">${verdict}</div>`:''}`;
+  const rows=XMODES.filter(m=>m[0]!=='CHIMPS').map((m,i)=>{const x=xpGame(XMODES.indexOf(m),3,100);return[m[0],x.base,x.free]});
+  const mx=Math.max(...rows.map(r=>r[1]+r[2]));
+  document.getElementById('xcmp').innerHTML=rows.map(([n,bs,fr])=>`<div class="br"><div><b>${n}</b><br><span class="note">${nf(bs)}${fr?' + '+nf(fr)+' freeplay':''}</span></div><div class="tr" style="display:flex"><div class="fl" style="width:${bs/mx*100}%;background:#2c8be0;border-radius:8px 0 0 8px"></div><div class="fl" style="width:${fr/mx*100}%;background:#8fc3f5;border-radius:0 8px 8px 0"></div></div><div class="n">${nf(bs+fr)}</div></div>`).join('');
+}
+function saveXP(){try{localStorage.setItem('mk.xp',JSON.stringify(XS))}catch(e){}renderXP()}
+document.getElementById('xmode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;XS.m=+b.dataset.i;XS.fp=Math.max(XS.fp,XMODES[XS.m][2]);saveXP()});
+document.getElementById('xmap').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;XS.mp=+b.dataset.i;saveXP()});
+document.getElementById('xfp').addEventListener('input',e=>{XS.fp=+e.target.value;saveXP()});
+document.getElementById('xshare').addEventListener('input',e=>{XS.sh=+e.target.value;saveXP()});
+document.getElementById('xedu').addEventListener('change',e=>{XS.edu=e.target.checked;saveXP()});
+document.getElementById('xmil').addEventListener('change',e=>{XS.mil=e.target.checked;saveXP()});
+document.getElementById('xneed').addEventListener('change',e=>{XS.need=e.target.value;saveXP()});
+renderXP();
+
+const ACH=[
+ ['ubm','Ultimate Bloons Master',4,'Vencer 15 mapas no CHIMPS. Também dá 2.000 de Monkey Money.','As 3 de CHIMPS se acumulam (7 pontos ao todo). Comece pelos mapas Beginner que você conhece bem; lá os knowledges ficam desligados, então treine a estratégia antes.'],
+ ['2tc','2TC (oculta)',2,'Vencer uma partida no CHIMPS usando só duas torres. Também dá um Wizard 0-4-0 Insta.','É a única oculta: aparece como "???" até você conseguir. Faça num Beginner curto e procure um vídeo de 2TC para o mapa escolhido.'],
+ ['sbm','Superior Bloons Master',2,'Vencer 5 mapas no CHIMPS. Também dá 1.000 de Monkey Money.','Sai no caminho para a Ultimate.'],
+ ['bm','Bloons Master',1,'Vencer 1 mapa no CHIMPS. Também dá 250 de Monkey Money.','Qualquer mapa conta: pegue o Beginner mais fácil.'],
+ ['sapper','Sapper',1,'Estourar 5.000.000 de balões Fortificados ou da classe MOAB. Também dá 500 de Monkey Money.','Vem com o tempo; partidas longas e freeplay depois do 80 aceleram muito.'],
+ ['rising','Rising Star',1,'Terminar uma corrida (Race) em menos de 5 minutos.','Espere uma semana com corrida curta e fácil.'],
+ ['afo','All for one and one for one',1,'Vencer no Hard com só uma torre no mapa durante toda a partida.','Escolha um Beginner e uma torre forte sozinha; vá trocando de upgrade em vez de colocar outra torre.'],
+ ['phil','Monkey Philanthropist',1,'Dar $1.000.000 no total para companheiros no co-op.','Jogue co-op com um amigo e mandem dinheiro um para o outro nos rounds finais.'],
+ ['year','A year in the making',1,'Abrir o baú diário 365 vezes. Também dá 365 de Monkey Money.','Só abrir o jogo todo dia e pegar o baú. Longo, mas sem esforço.'],
+ ['mid','Mid Season',1,'Fazer 7.500 estrelas em qualquer Social Season. Também dá 100 de Monkey Money.','Jogue os eventos da temporada (corridas, boss, odisseia) enquanto ela está ativa.']];
+let AD={};try{AD=JSON.parse(localStorage.getItem('mk.ach')||'{}')||{}}catch(e){}
+function renderAch(){
+  const L=document.getElementById('alist');if(!L)return;
+  L.innerHTML=ACH.map(([id,n,p,req,tip])=>`<label class="ach${AD[id]?' done':''}" data-id="${id}"><input type="checkbox" ${AD[id]?'checked':''} aria-label="${esc(n)}"><span class="box">${AD[id]?'✓':'+'+p}</span><div><h4>${esc(n)}<span class="pts">${p} MK</span></h4><p class="req">${esc(req)}</p><p class="tip">${esc(tip)}</p></div></label>`).join('');
+  const t=ACH.reduce((s,a)=>s+(AD[a[0]]?a[2]:0),0);
+  document.getElementById('atot').textContent=t;document.getElementById('abar').style.width=t/15*100+'%';
+}
+document.getElementById('alist').addEventListener('change',e=>{const l=e.target.closest('.ach');if(!l)return;AD[l.dataset.id]=e.target.checked;try{localStorage.setItem('mk.ach',JSON.stringify(AD))}catch(_){}renderAch()});
+renderAch();
+
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if((TREES[k]||['prio','farm','xp','ach'].includes(k))&&k!==tab){tab=k;render()}});
 renderLegend();render();
 
 (async()=>{try{
