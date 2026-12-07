@@ -90,6 +90,28 @@ button{font:inherit;cursor:pointer}
 .br b{font-weight:900}.br .n{text-align:right;font-weight:900;white-space:nowrap}
 @media(max-width:600px){.br{grid-template-columns:110px minmax(0,1fr) 54px;font-size:13px}}
 .note{font-size:13px;color:var(--mute)}
+
+.pl .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg button{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;min-height:52px;font:400 18px "Luckiest Guy",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.seg button small{font:800 12px Nunito;opacity:.75}
+.seg button[aria-checked=true]{background:#f5c518;color:#2b1700;border-color:#a86a05;box-shadow:0 4px 0 #a86a05}
+@media(max-width:480px){.seg button{font-size:13px;padding:0 2px}}
+.mks{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}.mks img{width:34px;height:34px}
+.gwrap{overflow-x:auto}.gwrap svg{min-width:640px}
+.gl{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 0;font-size:13px;color:#f2e4f8}.gl i{display:inline-block;width:22px;height:10px;border-radius:4px;margin-right:6px;vertical-align:1px}.gl i.dash{background:repeating-linear-gradient(90deg,#ffd23f 0 6px,transparent 6px 10px)}
+.steps{display:grid;gap:14px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px}
+.st .num{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;background:var(--sc);color:#fff;font:400 15px "Luckiest Guy";text-align:center;line-height:1.1;padding:4px}
+.st h4{margin:0;font:400 21px "Luckiest Guy";letter-spacing:.02em}
+.st .when{font-weight:900;font-size:14px;color:var(--mute);margin:2px 0 8px}
+.buys{display:flex;flex-wrap:wrap;gap:8px}
+.buy{display:flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;padding:6px 10px 6px 6px;background:light-dark(#fffaf0,#2f1a3d)}
+.buy img{width:40px;height:40px;object-fit:contain}
+.buy b{display:block;font-size:14px;line-height:1.15}.buy span{font-size:12px;color:var(--mute);white-space:nowrap}
+.arrow{align-self:center;font-weight:900;color:var(--mute)}
+.st ul{margin:10px 0 0;padding-left:18px;font-size:15px}.st li{margin:3px 0}
+.skip{opacity:.6}
+@media(max-width:520px){.st{grid-template-columns:minmax(0,1fr)}.st .num{width:auto;height:auto;padding:6px 10px;justify-self:start;border-radius:10px}}
 .sell{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:8px}
 .sell div{border-radius:12px;padding:10px 12px;background:light-dark(#fff4e0,#3b2a10);border:2px solid #f0a020}
 .sell b{display:block;font-family:"Luckiest Guy";font-weight:400;font-size:19px}
@@ -97,56 +119,22 @@ button{font:inherit;cursor:pointer}
 <section id="farm"><div class="fm">
  <div class="fhero">
   <div><h2>Manual da fazenda</h2>
-  <p>Montado para os seus knowledges (todos os de fazenda e banco já comprados) + Benjamin, em partida Hard (até 80) ou Impoppable (até 100).</p></div>
+  <p>Escolha a dificuldade e veja o que comprar em cada fase, com os seus knowledges (todos os de fazenda e banco) + Benjamin.</p></div>
   <svg viewBox="0 0 150 120" aria-hidden="true"><ellipse cx="75" cy="108" rx="62" ry="9" fill="#a86a05" opacity=".45"/><rect x="28" y="52" width="94" height="52" rx="6" fill="#fff6d8" stroke="#5a3200" stroke-width="5"/><path d="M18 56 75 16l57 40z" fill="#c0392b" stroke="#5a3200" stroke-width="5" stroke-linejoin="round"/><rect x="62" y="70" width="26" height="34" rx="3" fill="#7a4a22" stroke="#5a3200" stroke-width="4"/><path d="M92 60c18 0 26 14 22 28-8-12-18-16-30-14 2-6 4-10 8-14z" fill="#ffd23f" stroke="#5a3200" stroke-width="4" stroke-linejoin="round"/><text x="40" y="88" font-family="Luckiest Guy" font-size="22" fill="#2fae4f">$</text></svg>
  </div>
 
- <div class="tl"><h3>Linha do tempo da partida</h3>
-  <svg class="tlsvg" viewBox="0 0 1000 230" role="img" aria-label="Fases da fazenda do round 1 ao 100">
-   <g font-family="Nunito" font-weight="900">
-    <rect x="40" y="40" width="90" height="60" rx="10" fill="#2fae4f"/><text x="85" y="66" text-anchor="middle" fill="#fff" font-size="15">ARRANQUE</text><text x="85" y="86" text-anchor="middle" fill="#e6ffe9" font-size="12">1–10</text>
-    <rect x="134" y="40" width="272" height="60" rx="10" fill="#f0a020"/><text x="270" y="66" text-anchor="middle" fill="#2b1700" font-size="15">BANCOS 2-3-0 + VILLAGE</text><text x="270" y="86" text-anchor="middle" fill="#2b1700" font-size="12">10–40</text>
-    <rect x="410" y="40" width="234" height="60" rx="10" fill="#e8743b"/><text x="527" y="66" text-anchor="middle" fill="#fff" font-size="15">BRF + MONKEY CITY</text><text x="527" y="86" text-anchor="middle" fill="#fff" font-size="12">40–65</text>
-    <rect x="648" y="40" width="150" height="60" rx="10" fill="#b24ee8"/><text x="723" y="66" text-anchor="middle" fill="#fff" font-size="15">SÓ DEFESA</text><text x="723" y="86" text-anchor="middle" fill="#f3e1fb" font-size="12">Hard: 65–80</text>
-    <rect x="802" y="40" width="158" height="60" rx="10" fill="#6a2a86"/><text x="881" y="66" text-anchor="middle" fill="#fff" font-size="15">SÓ DEFESA</text><text x="881" y="86" text-anchor="middle" fill="#f3e1fb" font-size="12">Impop.: 75–100</text>
-    <line x1="40" y1="130" x2="960" y2="130" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-    <g fill="#fff" font-size="13" text-anchor="middle">
-     <text x="40" y="152">1</text><text x="408" y="152">40</text><text x="960" y="152">100</text>
-    </g>
-    <g font-size="13" text-anchor="middle">
-     <path d="M612 118v24" stroke="#ff6b6b" stroke-width="5"/><text x="612" y="172" fill="#ffd0d0">63</text>
-     <path d="M732 118v24" stroke="#ff6b6b" stroke-width="5"/><text x="724" y="172" fill="#ffd0d0">76/78</text>
-     <path d="M776 118v24" stroke="#ffd23f" stroke-width="6"/><text x="780" y="172" fill="#ffd23f">80 fim Hard</text>
-     <path d="M960 118v24" stroke="#ffd23f" stroke-width="6"/><text x="930" y="172" fill="#ffd23f">100 fim Impop.</text>
-     <path d="M640 110v40" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><text x="640" y="200" fill="#fff">para de comprar (Hard)</text>
-     <path d="M732 186v20" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><text x="830" y="222" fill="#fff">para de comprar (Impoppable)</text>
-    </g>
-    <text x="40" y="22" fill="#ffe9a8" font-size="13">Vermelho = rounds pesados: reforce a defesa antes deles</text>
-   </g>
-  </svg>
+ <div class="fc pl"><h3>Monte a sua trilha</h3>
+  <p class="note" style="margin:0 0 10px">Escolha a dificuldade: a trilha usa os preços dela, os seus knowledges e o round em que a partida acaba.</p>
+  <div class="seg" id="seg" role="radiogroup" aria-label="Dificuldade">
+   <button data-d="0" role="radio">Easy<small>até 40</small></button><button data-d="1" role="radio">Medium<small>até 60</small></button><button data-d="2" role="radio">Hard<small>até 80</small></button><button data-d="3" role="radio">Impoppable<small>até 100</small></button>
+  </div>
+  <div class="mks" aria-label="Knowledges que esta trilha usa"><span class="note">Usa os seus knowledges:</span>
+   <img src="img/mk_FlatPackBuildingsIcon.png" alt="Flat Pack Buildings" title="Flat Pack Buildings"><img src="img/mk_FarmSubsidyIcon.png" alt="Farm Subsidy" title="Farm Subsidy"><img src="img/mk_MoreValuableBananasIcon.png" alt="More Valuable Bananas" title="More Valuable Bananas"><img src="img/mk_BiggerBanksIcon.png" alt="Bigger Banks" title="Bigger Banks"><img src="img/mk_BackroomDealsIcon.png" alt="Backroom Deals" title="Backroom Deals"><img src="img/mk_BankDepositsIcon.png" alt="Bank Deposits" title="Bank Deposits"><img src="img/mk_HealthyBananasIcon.png" alt="Healthy Bananas" title="Healthy Bananas">
+  </div>
  </div>
-
- <div class="fgrid">
-  <div class="fc"><span class="ph" style="background:#2fae4f">Rounds 1–10</span><h3>Arranque</h3><ul>
-   <li><b>Benjamin no round 1</b>: Empowered Heroes faz ele começar no nível 3 e Hero Favors deixa mais barato.</li>
-   <li>A defesa mais barata que segura (use a torre do paragon que está farmando).</li>
-   <li><b>Primeira fazenda logo cedo</b> (Farm Subsidy + Flat Pack: $1.370 no Impoppable).</li><li>Suba para <b>1-0-0 e 2-0-0 antes de comprar outra</b>: melhorar a que já existe rende mais que uma nova.</li><li>Evite <b>3-0-0</b>: rende menos por dólar que a 2-0-0.</li></ul></div>
-  <div class="fc"><span class="ph" style="background:#f0a020">Rounds 10–40</span><h3>Bancos</h3><ul>
-   <li>Coloque uma <b>Village 0-0-2</b> e monte tudo dentro do raio: −12% (Insider Trades) até tier 3.</li>
-   <li>Faça <b>Monkey Banks 2-3-0</b>: o melhor retorno. Com Bigger Banks eles guardam mais, então dá pra sacar com menos frequência.</li>
-   <li>Benjamin nível 5+ dá <b>+5% nos bancos</b>.</li>
-   <li>O banco ganha <b>15% de juros</b> por round e guarda até <b>$9.500</b> (Bigger Banks). <b>Cheio, ele para de produzir</b>: começando do zero, enche em ~12 rounds. Saque sempre que encher.</li><li>Na média rende <b>~$760 por round</b> e se paga em <b>10–11 rounds</b>, o melhor do jogo.</li></ul></div>
-  <div class="fc"><span class="ph" style="background:#e8743b">Rounds 40–65</span><h3>Turbo</h3><ul>
-   <li>Suba a Village para <b>0-0-4 Monkey City</b>: +20% para as fazendas no raio.</li>
-   <li>Se juntar dinheiro de uma vez, faça <b>BRF 4-2-0</b> (Valuable Bananas fica em 30% com o seu knowledge).</li>
-   <li>Um ou dois bancos em <b>2-4-0 (IMF Loan)</b>: com Bank Deposits você guarda nele o dinheiro que não vai usar logo, e o Backroom Deals deixa o empréstimo maior.</li>
-   <li><b>Impoppable:</b> a wiki recomenda buscar a <b>Banana Central 5-2-0 entre os rounds 50 e 60</b> se a defesa aguentar: ela dá +25% a todas as BRF 4-2-0.</li><li>IMF Loan: no máx. 2 usos por round, não funciona em round com mais de 3 min. Dinheiro depositado só rende juros depois de 2 rounds.</li><li><b>Nunca 0-0-5</b> na Village das fazendas: a Monkeyopolis engole as fazendas e o valor de venda delas some.</li></ul></div>
-  <div class="fc"><span class="ph" style="background:#b24ee8">Depois</span><h3>Parar de comprar</h3><ul>
-   <li>Regra: <b>pare quando faltarem menos rounds do que a fazenda leva pra se pagar</b> (~11 a 15).</li>
-   <li>Hard (até 80): última fazenda nova lá pelo <b>round 65</b>.</li>
-   <li>Impoppable (até 100): lá pelo <b>round 75</b>, porque o fim pede muito dinheiro de defesa.</li>
-   <li>A partir daí, todo o dinheiro vai para defesa e para a torre do paragon.</li></ul></div>
- </div>
+ <div class="tl"><h3 id="tltitle">Linha do tempo</h3><div class="gwrap"><svg class="tlsvg" id="gantt" role="img" aria-label="Linha do tempo das compras"></svg></div>
+  <p class="gl"><span><i style="background:#ffd23f"></i>janela de compra</span><span><i class="dash"></i>já comprado, só rendendo</span><span><i style="background:#ff6b6b"></i>round pesado</span></p></div>
+ <div class="steps" id="steps"></div>
 
  <div class="fc"><h3>Quando vender</h3>
   <p style="margin:0">Fazenda não vale nada depois do último round, e vender cedo demais perde renda. Então venda <b>só quando a defesa precisar do dinheiro</b>, nesta ordem:</p>
@@ -158,7 +146,7 @@ button{font:inherit;cursor:pointer}
   </div></div>
 
  <div class="fc"><h3>Quanto cada fazenda demora pra se pagar</h3>
-  <p class="note" style="margin:0 0 10px">Menos rounds = melhor. Rounds para se pagar no <b>Impoppable</b> (Hard entre parênteses), já com os seus knowledges, calculados com os preços e rendas da Blooncyclopedia. Dentro de uma Village 0-0-2 (−12% até tier 3) e com a Monkey City (+20%) ficam ainda menores.</p>
+  <p class="note" style="margin:0 0 10px">Menos rounds = melhor. Rounds para se pagar no <b>Impoppable</b> (Hard entre parênteses), já com os seus knowledges, calculados com os preços e rendas da Blooncyclopedia. Dentro de uma Village 0-0-2 (−17% até tier 3) e com a Monkey City (+20% na produção; não vale para os juros do banco) ficam ainda menores.</p>
   <div class="bars" id="bars"></div>
   <p class="note" style="margin-top:10px">Monkey Bank considera esvaziar perto do limite. Para farm de XP de paragon: fazenda também recebe uma fatia do XP do round, mas o dinheiro extra vira mais cópias da torre alvo.</p></div>
 </div></section>
@@ -219,7 +207,7 @@ footer{padding:20px max(3vw,12px) 40px;max-width:1500px;margin:auto;color:var(--
 .empty{color:var(--mute);font-size:14px}
 </style>
 
-<footer>Site de fã, sem fins comerciais. Descrições em inglês e dados de fazenda: <a href="https://www.bloonswiki.com/">Blooncyclopedia</a> (CC BY-NC-SA). Notas: guia de Parryable Flame na Steam. Bloons TD 6 e seus ícones são de Ninja Kiwi.</footer>
+<footer>Site de fã, sem fins comerciais. Descrições em inglês e dados de fazenda: <a href="https://www.bloonswiki.com/">Blooncyclopedia</a> (CC BY-NC-SA). Notas: guia de Parryable Flame na Steam. Bloons TD 6 e seus ícones são de Ninja Kiwi. Imagens de upgrades, torres e knowledges: <a href="https://www.bloonswiki.com/">Blooncyclopedia</a>, sob licença CC BY-NC-SA; marca e arte originais © Ninja Kiwi. <img src="img/cc-by-nc-sa.png" alt="CC BY-NC-SA" width="88" height="31" style="vertical-align:middle"></footer>
 <script>
 {
 const TREES={p:{n:'Primary',c:'#28b8ea',w:1550,h:1086,ry:[0,85,262,437,612,790,965]},x:{n:'Military',c:'#86d322',w:1451,h:1100,ry:[0,92,268,443,620,795,970,1150]},m:{n:'Magic',c:'#b24ee8',w:1467,h:1065,ry:[0,82,260,435,612,790,965]},s:{n:'Support',c:'#f2a12a',w:1442,h:1102,ry:[0,50,225,400,578,755,930,1110]},h:{n:'Heroes',c:'#f4cf1d',w:1464,h:1073,ry:[0,80,258,435,610,787,962]}};
@@ -458,14 +446,14 @@ function renderPrio(){
   const el=document.getElementById('prio');
   const rank=(a,b)=>(R(b)??5.5)-(R(a)??5.5);
   const notOwned=N.filter(n=>!owned.has(n.id));
-  const pool=tab==='prio'?notOwned:notOwned.filter(n=>n.t===tab);
+  const pool=TREES[tab]?notOwned.filter(n=>n.t===tab):notOwned;
   const avail=pool.filter(n=>status(n)==='avail').sort(rank);
   const near=pool.filter(n=>{if(status(n)!=='locked')return false;const m=missing(n);return m.length===1&&(m[0].k==='pre'?m[0].ids.every(p=>status(BY[p])==='avail'):m[0].n<=3)}).sort(rank);
   const focus=notOwned.filter(n=>FOCUS.has(n.id));
   const side=ORDER.map(t=>{const a=notOwned.filter(n=>n.t===t&&status(n)!=='locked');return{t,v:a.reduce((s,n)=>s+(R(n)??5),0),k:a.length}}).sort((a,b)=>b.v-a.v);
   const why=n=>{const m=missing(n)[0];return m.k==='pts'?`faltam ${m.n} ponto(s) na árvore`:`depois de ${m.ids.map(p=>BY[p].name).join(' e ')}`};
   el.innerHTML=`<div class="prio">
-   <div class="card"><h2>Compre agora</h2><p class="meta">${tab==='prio'?'Todas as árvores':TREES[tab].n}, da maior nota para a menor.</p>${avail.length?`<ul class="list">${avail.slice(0,12).map(n=>item(n,n.cost?n.cost+' MM':'sem custo em MM')).join('')}</ul>`:'<p class="empty">Nada liberado aqui. Veja as outras abas ou o que está a 1 passo.</p>'}</div>
+   <div class="card"><h2>Compre agora</h2><p class="meta">${TREES[tab]?TREES[tab].n:'Todas as árvores'}, da maior nota para a menor.</p>${avail.length?`<ul class="list">${avail.slice(0,12).map(n=>item(n,n.cost?n.cost+' MM':'sem custo em MM')).join('')}</ul>`:'<p class="empty">Nada liberado aqui. Veja as outras abas ou o que está a 1 passo.</p>'}</div>
    <div class="card"><h2>A 1 passo</h2><p class="meta">Travados que liberam com uma compra ou poucos pontos.</p>${near.length?`<ul class="list">${near.slice(0,10).map(n=>item(n,why(n))).join('')}</ul>`:'<p class="empty">Nada perto de liberar.</p>'}</div>
    <div class="card"><h2>Lado que mais vale</h2><p class="meta">Soma das notas do que você pode comprar agora em cada árvore.</p><ul class="list">${side.map(o=>`<li data-tab="${o.t}"><span class="pill" style="background:${TREES[o.t].c}">${Math.round(o.v)}</span><div><b>${TREES[o.t].n}</b><span>${o.k} knowledge(s) liberado(s)</span></div></li>`).join('')}</ul>
    ${focus.length?`<p class="meta" style="margin-top:10px">Para farmar paragon, ainda falta: ${focus.map(n=>esc(n.name)).join(', ')}.</p>`:'<p class="meta" style="margin-top:10px">Você já tem todas as que ajudam a farmar XP de paragon.</p>'}</div></div>`;
@@ -503,6 +491,66 @@ const BARS=[['Monkey Bank','2-3-0',10,11,'~$760/round em média','#2fd164'],['Re
 document.getElementById('bars').innerHTML=BARS.map(([n,c,hd,ip,d,col])=>`<div class="br"><div><b>${n}</b><br><span class="note">${c} · ${d}</span></div><div class="tr"><div class="fl" style="width:${ip/22*100}%;background:${col}"></div></div><div class="n">${ip} <span class="note">(H ${hd})</span></div></div>`).join('');
 document.getElementById('exp').onclick=async()=>{const t=document.getElementById('iotext'),m=document.getElementById('iomsg');t.value=btoa(unescape(encodeURIComponent(JSON.stringify({v:2,owned:[...owned],my}))));try{await navigator.clipboard.writeText(t.value);m.textContent='Código copiado.'}catch(e){t.select();m.textContent='Código gerado: copie da caixa.'}};
 document.getElementById('imp').onclick=()=>{const t=document.getElementById('iotext'),m=document.getElementById('iomsg');try{const d=JSON.parse(decodeURIComponent(escape(atob(t.value.trim()))));if(!Array.isArray(d.owned))throw 0;hist.push([...owned]);owned=new Set(d.owned.filter(id=>BY[id]));my=d.my&&typeof d.my==='object'?d.my:{};save();render();m.textContent='Progresso importado.'}catch(e){m.textContent='Código inválido.'}};
+const DIF=['Easy','Medium','Hard','Impoppable'],ENDR=[40,60,80,100];
+const PR={farm:[1065,1250,1350,1500],u100:[425,500,540,600],u200:[510,600,650,720],u010:[255,300,325,360],u020:[680,800,865,960],u030:[3105,3650,3940,4380],u300:[2550,3000,3240,3600],u400:[16150,19000,20520,22800],u500:[97750,115000,124200,138000],vil:[1020,1200,1295,1440],v001:[425,500,540,600],v002:[425,500,540,600],v003:[8500,10000,10800,12000],v004:[2550,3000,3240,3600],v100:[340,400,430,480]};
+const r5=x=>Math.round(x/5)*5,disc=x=>r5(x*.83),money=n=>'$'+Math.round(n).toLocaleString('pt-BR');
+function bankPay(cost){let b=0,c=0;for(let r=1;r<=60;r++){b=Math.min(9500,b+338);b=Math.min(9500,b*1.15);if(b>=9499){c+=b;b=0}if(c+b>=cost)return r}return 60}
+function plan(d){
+  const P=k=>PR[k][d],E=ENDR[d],f98=r5(P('farm')*.98);
+  const c={first:f98-100+P('u100')+P('u200'),vil:r5(P('vil')*.98)+P('v001')+P('v002'),farm:disc(f98+P('u100')+P('u200')),bank:disc(f98+P('u100')+P('u200')+P('u010')+P('u020')+P('u030')),brf:disc(f98+P('u100')+P('u200')+P('u300')+P('u010')+P('u020'))+P('u400'),city:P('v003')+P('v004')+P('v100'),central:P('u500')};
+  const pb={farm:Math.ceil(c.farm/160),bank:bankPay(c.bank),brf:Math.ceil(c.brf/1950),city:Math.ceil(c.city/(3*300+2*68)),central:Math.ceil(c.central/(5850+3*1950*.25))};
+  const marg=Math.round(E*.1),last=k=>E-pb[k]-marg,S=[];
+  S.push({t:'Arranque',col:'#2fae4f',a:1,b:Math.min(8,last('farm')),run:true,icon:'img/000-BananaFarm.png',
+    buys:[['img/round_HeroIconBenjamin.png','Benjamin','round 1',null],['img/000-BananaFarm.png','Banana Farm','0-0-0',f98-100],['img/IncreasedProduction.png','Increased Production','1-0-0',P('u100')],['img/GreaterProduction.png','Greater Production','2-0-0',P('u200')]],
+    tips:[`Primeira fazenda completa (2-0-0) por <b>${money(c.first)}</b>, já com Flat Pack e Farm Subsidy.`,'Suba a que você já tem até 2-0-0 antes de comprar outra: rende mais.','Defesa mínima com a torre do paragon que você está farmando.']});
+  S.push({t:'Village de desconto',col:'#6d8f2a',a:6,b:12,run:true,icon:'img/004-MonkeyVillage.png',
+    buys:[['img/004-MonkeyVillage.png','Monkey Village','0-0-2',c.vil]],
+    tips:['Monkey Business (12% com Insider Trades) + Commerce (5%) = <b>17% de desconto</b> em torres e upgrades até tier 3 no raio.',`Daqui pra frente, toda fazenda vai dentro do raio: uma 2-0-0 nova sai por <b>${money(c.farm)}</b>.`]});
+  S.push({t:'Bancos',col:'#f0a020',a:10,b:last('bank'),run:true,icon:'img/MonkeyBank.png',
+    buys:[['img/000-BananaFarm.png','Farm','2-0-0',c.farm],['img/ValuableBananas.png','Valuable Bananas','2-2-0',null],['img/MonkeyBank.png','Monkey Bank','2-3-0',c.bank]],
+    tips:[`Cada banco 2-3-0 custa <b>${money(c.bank)}</b> no raio da Village e se paga em <b>~${pb.bank} rounds</b>.`,'Juros de 15% por round; guarda até $9.500 e <b>para de produzir quando enche</b> (~12 rounds). Saque sempre.',`Último banco que vale a pena: <b>round ${last('bank')}</b> (o tempo de retorno mais ${marg} rounds de folga, porque o fim da partida pede dinheiro de defesa).`]});
+  if(last('brf')>=30)S.push({t:'Research Facility',col:'#e8743b',a:30,b:last('brf'),run:true,icon:'img/BananaResearchFacility.png',
+    buys:[['img/BananaResearchFacility.png','Research Facility','4-2-0',c.brf]],
+    tips:[`<b>${money(c.brf)}</b> por BRF nova no raio (o tier 4 não tem desconto). Rende $1.950 por round e se paga em ~${pb.brf} rounds.`,`Compre até o <b>round ${last('brf')}</b>, quando tiver o dinheiro de uma vez.`]});
+  if(E>=80&&last('city')>=40)S.push({t:'Monkey City',col:'#c0392b',a:40,b:Math.min(55,last('city')),run:true,icon:'img/MonkeyCity.png',
+    buys:[['img/Monkey_City_104.png','Monkey City','1-0-4',c.city]],
+    tips:[`Suba a Village para <b>1-0-4</b> (mais alcance): mais ${money(c.city)}.`,'+20% na produção das fazendas no raio. <b>Não</b> aumenta os juros do banco: vale mais com BRFs perto.',`Com 3 BRF e 2 bancos no raio, se paga em ~${pb.city} rounds.`,'<b>Nunca 0-0-5</b>: a Monkeyopolis apaga as fazendas do raio.']});
+  if(d===3)S.push({t:'Banana Central',col:'#8e44ad',a:50,b:Math.min(60,last('central')),run:true,icon:'img/BananaCentral.png',
+    buys:[['img/BananaCentral.png','Banana Central','5-2-0',c.central]],
+    tips:[`Suba uma BRF 4-2-0 para 5-2-0 por <b>${money(c.central)}</b>: $7.800 por round e +25% em todas as BRFs.`,`Com 3 BRFs, se paga em ~${pb.central} rounds. Só se a defesa aguentar.`]});
+  const stop=Math.max(...S.filter(s=>s.t!=='Arranque'&&s.t!=='Village de desconto').map(s=>s.b));
+  const heavy=[63,76,78,80].filter(r=>r<E);
+  S.push({t:'Só defesa',col:'#6a2a86',a:Math.min(E,stop+1),b:E,run:false,icon:'img/BananaSalvage.png',
+    buys:[['img/BananaSalvage.png','Truque do 2-0-2','antes de vender',null]],
+    tips:[`Do round ${Math.min(E,stop+1)} em diante, nada de fazenda nova: tudo para a defesa e a torre do paragon.`,
+      heavy.length?`Antes dos rounds <b>${heavy.join(', ')}</b>, se a defesa não segurar, venda primeiro as 2-0-0 (suba para 2-0-2 antes: lucra na venda), depois bancos (sacando antes) e por último as BRFs.`:'Venda fazenda só se a defesa precisar do dinheiro.',
+      `No começo do round <b>${E}</b> (o último), venda o que sobrou se precisar: a renda dele já não serve pra nada.`]});
+  return{S,E,heavy,c};
+}
+let dif=3;try{const v=+localStorage.getItem('mk.dif');if(v>=0&&v<=3&&localStorage.getItem('mk.dif')!==null)dif=v}catch(e){}
+function renderPlan(){
+  const {S,E,heavy}=plan(dif);
+  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.d===dif));
+  document.getElementById('tltitle').textContent=`Linha do tempo · ${DIF[dif]} (até o round ${E})`;
+  const W=1000,L=210,R=970,top=34,rh=58,H=top+S.length*rh+24,x=r=>L+(r-1)/(E-1)*(R-L);
+  let s=`<rect width="${W}" height="${H}" fill="transparent"/>`;
+  for(let r=10;r<=E;r+=10)s+=`<line x1="${x(r)}" y1="${top-8}" x2="${x(r)}" y2="${H-18}" stroke="#fff" stroke-opacity=".12"/><text x="${x(r)}" y="${top-14}" fill="#e9d4f2" font-size="13" font-family="Nunito" font-weight="900" text-anchor="middle">${r}</text>`;
+  heavy.forEach(r=>s+=`<line x1="${x(r)}" y1="${top-6}" x2="${x(r)}" y2="${H-18}" stroke="#ff6b6b" stroke-width="3" stroke-opacity=".8"/>`);
+  s+=`<line x1="${x(E)}" y1="${top-6}" x2="${x(E)}" y2="${H-18}" stroke="#ffd23f" stroke-width="4"/>`;
+  S.forEach((st,i)=>{const y=top+i*rh+8,a=Math.max(1,st.a),b=Math.max(a,st.b);
+    s+=`<rect x="8" y="${y-4}" width="${W-16}" height="${rh-8}" rx="10" fill="#fff" fill-opacity="${i%2?.04:.08}"/>`;
+    s+=`<image href="${st.icon}" x="14" y="${y}" width="38" height="38"/><text x="60" y="${y+25}" fill="#fff" font-family="Nunito" font-weight="900" font-size="16">${esc(st.t)}</text>`;
+    if(st.run)s+=`<line x1="${x(b)}" y1="${y+19}" x2="${x(E)}" y2="${y+19}" stroke="${st.col}" stroke-width="8" stroke-dasharray="10 8" stroke-opacity=".7"/>`;
+    s+=`<rect x="${x(a)}" y="${y+7}" width="${Math.max(10,x(b)-x(a))}" height="24" rx="8" fill="${st.col}" stroke="#ffd23f" stroke-width="2"/>`;
+    const lab=a===b?`${a}`:`${a}–${b}`;s+=`<text x="${x(a)+8}" y="${y+24}" fill="#fff" font-family="Nunito" font-weight="900" font-size="13">${lab}</text>`;});
+  const g=document.getElementById('gantt');g.setAttribute('viewBox',`0 0 ${W} ${H}`);g.innerHTML=s;
+  document.getElementById('steps').innerHTML=S.map((st,i)=>`<div class="st" style="--sc:${st.col}"><div class="num">${i+1}<br>${st.a===st.b?st.a:st.a+'–'+st.b}</div><div><h4>${esc(st.t)}</h4><p class="when">${st.t==='Só defesa'?`Rounds ${st.a} a ${st.b}`:`Comprar entre os rounds ${st.a} e ${st.b}`}</p>
+    <div class="buys">${st.buys.map((b,j)=>`${j?'<span class="arrow">→</span>':''}<div class="buy"><img src="${b[0]}" alt=""><div><b>${esc(b[1])}</b><span>${esc(b[2])}${b[3]!=null?' · '+money(b[3]):''}</span></div></div>`).join('')}</div>
+    <ul>${st.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div></div>`).join('');
+}
+document.getElementById('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dif=+b.dataset.d;try{localStorage.setItem('mk.dif',dif)}catch(_){}renderPlan()});
+renderPlan();
+
 renderLegend();render();
 
 (async()=>{try{
