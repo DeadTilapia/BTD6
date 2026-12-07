@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monkey Knowledge Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brincalhão como o próprio BTD6, mas uma ferramenta de trabalho clara.
+   IDEA: o painel de Monkey Knowledge do jogo, com uma camada de anotações por cima.
+   PICTURE: os prints do usuário de fundo, com anéis coloridos pela nota em cada ícone.
+   COLOUR and TYPE: cortina roxa do jogo, placa de madeira, notas de vermelho a verde; Luckiest Guy + Nunito.
+   LAYOUT: abas por árvore, árvore grande no topo, ficha do knowledge e prioridades abaixo/ao lado. */
+:root{color-scheme:light dark;--bg:light-dark(#f3e9f7,#1b0a24);--panel:light-dark(#ffffff,#2a1236);--ink:light-dark(#22102c,#f6ecfb);--mute:light-dark(#6b5577,#bda6c9);--line:light-dark(#e3d3ea,#432456);--wood:#7a4a22;--curtain:#5d1d72}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.tab,.big{font-family:"Luckiest Guy",Nunito,sans-serif;font-weight:400;letter-spacing:.02em}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:linear-gradient(#6b2585,#4a1259);color:#fff;padding:14px max(4vw,14px) 0}
+.top h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.05;text-shadow:0 3px 0 #2b0836}
+.sub{margin:4px 0 12px;color:#e9d4f2;font-size:14px;max-width:70ch}
+.sub a{color:#ffd23f}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+.tab{flex:none;border:0;border-radius:12px 12px 0 0;padding:10px 14px 8px;font-size:18px;color:#fff;background:rgba(255,255,255,.12);min-height:44px}
+.tab small{font-family:Nunito;font-weight:900;font-size:12px;opacity:.85;margin-left:4px}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header class="top">
+  <h1>Monkey Knowledge — planner</h1>
+  <p class="sub">Toque num ícone para ver o efeito e a nota, e marque o que você já tem. Já vem marcado o que está aceso nos seus prints. Notas de 0 a 10 do guia <a href="https://steamcommunity.com/sharedfiles/filedetails/?id=2833128502">"The Ultimate Monkey Knowledge Guide"</a> (Parryable Flame, 2022); algumas mudaram de força depois. Os 11 do patch 58 e o Paragon of Power não estão no guia: a nota deles é minha (dá pra trocar pela sua). Descrições em inglês da Blooncyclopedia.</p>
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px max(3vw,12px) 40px;max-width:1500px;margin:auto}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--curtain);border-radius:18px;overflow:hidden;box-shadow:0 8px 0 #3a0f49}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 14px;background:var(--wood);color:#fff;font-weight:800;font-size:14px}
+.bar b{font-family:"Luckiest Guy";font-weight:400;font-size:20px}
+.scroller{overflow-x:auto}
+.scroller svg{display:block;width:100%;min-width:820px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:10px 14px;background:#3d1150;color:#f2e4f8;font-size:13px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.node{cursor:pointer}
+.node .hit{fill:transparent}
+.node.locked .shade{fill:rgba(25,4,34,.68)}
+.node .shade{fill:transparent}
+.node.avail .ring{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{stroke-opacity:.35}}
+.node.sel .selr{stroke:#fff;stroke-width:6;stroke-dasharray:14 10}
+.lbl{font:900 23px Nunito,sans-serif;fill:#fff;stroke:#24062f;stroke-width:7px;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.badge{font:400 25px "Luckiest Guy",sans-serif;fill:#1b0a24;text-anchor:middle;pointer-events:none}
+.rowl{font:900 22px Nunito,sans-serif;fill:#ffe9a8;stroke:#24062f;stroke-width:6px;paint-order:stroke}
+</style>
+<main class="wrap">
+  <section>
+    <div class="board" id="board">
+      <div class="bar" id="bar"></div>
+      <div class="scroller"><svg id="tree" aria-label="Árvore de knowledge"></svg></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div id="prio"></div>
+
+<style>
+#farm{display:none}
+.fm{display:flex;flex-direction:column;gap:16px}
+.fhero{background:linear-gradient(135deg,#f5c518,#e89a0c);color:#2b1700;border-radius:18px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:center;box-shadow:0 6px 0 #a86a05}
+.fhero h2{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05}
+.fhero p{margin:6px 0 0;font-weight:700;max-width:60ch}
+@media(max-width:600px){.fhero{grid-template-columns:minmax(0,1fr)}.fhero svg{display:none}}
+.tl{background:var(--curtain);border-radius:18px;padding:14px;color:#fff}
+.tl h3,.fc h3{margin:0 0 8px;font-family:"Luckiest Guy";font-weight:400;font-size:22px;letter-spacing:.02em}
+.tlsvg{width:100%;height:auto;display:block}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.fc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative}
+.fc .ph{display:inline-block;font:900 13px Nunito;color:#fff;border-radius:8px;padding:2px 9px;margin-bottom:6px}
+.fc ul{margin:6px 0 0;padding-left:18px}.fc li{margin:4px 0}
+.bars{display:grid;gap:8px}
+.br{display:grid;grid-template-columns:150px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px}
+.br .tr{background:light-dark(#efe4f4,#3a1d4a);border-radius:8px;height:22px;overflow:hidden}
+.br .fl{height:100%;border-radius:8px}
+.br b{font-weight:900}.br .n{text-align:right;font-weight:900;white-space:nowrap}
+@media(max-width:600px){.br{grid-template-columns:110px minmax(0,1fr) 54px;font-size:13px}}
+.note{font-size:13px;color:var(--mute)}
+.sell{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:8px}
+.sell div{border-radius:12px;padding:10px 12px;background:light-dark(#fff4e0,#3b2a10);border:2px solid #f0a020}
+.sell b{display:block;font-family:"Luckiest Guy";font-weight:400;font-size:19px}
+</style>
+<section id="farm"><div class="fm">
+ <div class="fhero">
+  <div><h2>Manual da fazenda</h2>
+  <p>Montado para os seus knowledges (todos os de fazenda e banco já comprados) + Benjamin, em partida Hard (até 80) ou Impoppable (até 100).</p></div>
+  <svg viewBox="0 0 150 120" aria-hidden="true"><ellipse cx="75" cy="108" rx="62" ry="9" fill="#a86a05" opacity=".45"/><rect x="28" y="52" width="94" height="52" rx="6" fill="#fff6d8" stroke="#5a3200" stroke-width="5"/><path d="M18 56 75 16l57 40z" fill="#c0392b" stroke="#5a3200" stroke-width="5" stroke-linejoin="round"/><rect x="62" y="70" width="26" height="34" rx="3" fill="#7a4a22" stroke="#5a3200" stroke-width="4"/><path d="M92 60c18 0 26 14 22 28-8-12-18-16-30-14 2-6 4-10 8-14z" fill="#ffd23f" stroke="#5a3200" stroke-width="4" stroke-linejoin="round"/><text x="40" y="88" font-family="Luckiest Guy" font-size="22" fill="#2fae4f">$</text></svg>
+ </div>
+
+ <div class="tl"><h3>Linha do tempo da partida</h3>
+  <svg class="tlsvg" viewBox="0 0 1000 230" role="img" aria-label="Fases da fazenda do round 1 ao 100">
+   <g font-family="Nunito" font-weight="900">
+    <rect x="40" y="40" width="90" height="60" rx="10" fill="#2fae4f"/><text x="85" y="66" text-anchor="middle" fill="#fff" font-size="15">ARRANQUE</text><text x="85" y="86" text-anchor="middle" fill="#e6ffe9" font-size="12">1–10</text>
+    <rect x="134" y="40" width="272" height="60" rx="10" fill="#f0a020"/><text x="270" y="66" text-anchor="middle" fill="#2b1700" font-size="15">BANCOS 2-3-0 + VILLAGE</text><text x="270" y="86" text-anchor="middle" fill="#2b1700" font-size="12">10–40</text>
+    <rect x="410" y="40" width="234" height="60" rx="10" fill="#e8743b"/><text x="527" y="66" text-anchor="middle" fill="#fff" font-size="15">BRF + MONKEY CITY</text><text x="527" y="86" text-anchor="middle" fill="#fff" font-size="12">40–65</text>
+    <rect x="648" y="40" width="150" height="60" rx="10" fill="#b24ee8"/><text x="723" y="66" text-anchor="middle" fill="#fff" font-size="15">SÓ DEFESA</text><text x="723" y="86" text-anchor="middle" fill="#f3e1fb" font-size="12">Hard: 65–80</text>
+    <rect x="802" y="40" width="158" height="60" rx="10" fill="#6a2a86"/><text x="881" y="66" text-anchor="middle" fill="#fff" font-size="15">SÓ DEFESA</text><text x="881" y="86" text-anchor="middle" fill="#f3e1fb" font-size="12">Impop.: 75–100</text>
+    <line x1="40" y1="130" x2="960" y2="130" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#fff" font-size="13" text-anchor="middle">
+     <text x="40" y="152">1</text><text x="408" y="152">40</text><text x="960" y="152">100</text>
+    </g>
+    <g font-size="13" text-anchor="middle">
+     <path d="M612 118v24" stroke="#ff6b6b" stroke-width="5"/><text x="612" y="172" fill="#ffd0d0">63</text>
+     <path d="M732 118v24" stroke="#ff6b6b" stroke-width="5"/><text x="724" y="172" fill="#ffd0d0">76/78</text>
+     <path d="M776 118v24" stroke="#ffd23f" stroke-width="6"/><text x="780" y="172" fill="#ffd23f">80 fim Hard</text>
+     <path d="M960 118v24" stroke="#ffd23f" stroke-width="6"/><text x="930" y="172" fill="#ffd23f">100 fim Impop.</text>
+     <path d="M640 110v40" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><text x="640" y="200" fill="#fff">para de comprar (Hard)</text>
+     <path d="M732 186v20" stroke="#fff" stroke-width="2" stroke-dasharray="5 4"/><text x="830" y="222" fill="#fff">para de comprar (Impoppable)</text>
+    </g>
+    <text x="40" y="22" fill="#ffe9a8" font-size="13">Vermelho = rounds pesados: reforce a defesa antes deles</text>
+   </g>
+  </svg>
+ </div>
+
+ <div class="fgrid">
+  <div class="fc"><span class="ph" style="background:#2fae4f">Rounds 1–10</span><h3>Arranque</h3><ul>
+   <li><b>Benjamin no round 1</b>: Empowered Heroes faz ele começar no nível 3 e Hero Favors deixa mais barato.</li>
+   <li>A defesa mais barata que segura (use a torre do paragon que está farmando).</li>
+   <li><b>Primeira fazenda logo cedo</b> (Farm Subsidy + Flat Pack: $1.370 no Impoppable).</li><li>Suba para <b>1-0-0 e 2-0-0 antes de comprar outra</b>: melhorar a que já existe rende mais que uma nova.</li><li>Evite <b>3-0-0</b>: rende menos por dólar que a 2-0-0.</li></ul></div>
+  <div class="fc"><span class="ph" style="background:#f0a020">Rounds 10–40</span><h3>Bancos</h3><ul>
+   <li>Coloque uma <b>Village 0-0-2</b> e monte tudo dentro do raio: −12% (Insider Trades) até tier 3.</li>
+   <li>Faça <b>Monkey Banks 2-3-0</b>: o melhor retorno. Com Bigger Banks eles guardam mais, então dá pra sacar com menos frequência.</li>
+   <li>Benjamin nível 5+ dá <b>+5% nos bancos</b>.</li>
+   <li>O banco ganha <b>15% de juros</b> por round e guarda até <b>$9.500</b> (Bigger Banks). <b>Cheio, ele para de produzir</b>: começando do zero, enche em ~12 rounds. Saque sempre que encher.</li><li>Na média rende <b>~$760 por round</b> e se paga em <b>10–11 rounds</b>, o melhor do jogo.</li></ul></div>
+  <div class="fc"><span class="ph" style="background:#e8743b">Rounds 40–65</span><h3>Turbo</h3><ul>
+   <li>Suba a Village para <b>0-0-4 Monkey City</b>: +20% para as fazendas no raio.</li>
+   <li>Se juntar dinheiro de uma vez, faça <b>BRF 4-2-0</b> (Valuable Bananas fica em 30% com o seu knowledge).</li>
+   <li>Um ou dois bancos em <b>2-4-0 (IMF Loan)</b>: com Bank Deposits você guarda nele o dinheiro que não vai usar logo, e o Backroom Deals deixa o empréstimo maior.</li>
+   <li><b>Impoppable:</b> a wiki recomenda buscar a <b>Banana Central 5-2-0 entre os rounds 50 e 60</b> se a defesa aguentar: ela dá +25% a todas as BRF 4-2-0.</li><li>IMF Loan: no máx. 2 usos por round, não funciona em round com mais de 3 min. Dinheiro depositado só rende juros depois de 2 rounds.</li><li><b>Nunca 0-0-5</b> na Village das fazendas: a Monkeyopolis engole as fazendas e o valor de venda delas some.</li></ul></div>
+  <div class="fc"><span class="ph" style="background:#b24ee8">Depois</span><h3>Parar de comprar</h3><ul>
+   <li>Regra: <b>pare quando faltarem menos rounds do que a fazenda leva pra se pagar</b> (~11 a 15).</li>
+   <li>Hard (até 80): última fazenda nova lá pelo <b>round 65</b>.</li>
+   <li>Impoppable (até 100): lá pelo <b>round 75</b>, porque o fim pede muito dinheiro de defesa.</li>
+   <li>A partir daí, todo o dinheiro vai para defesa e para a torre do paragon.</li></ul></div>
+ </div>
+
+ <div class="fc"><h3>Quando vender</h3>
+  <p style="margin:0">Fazenda não vale nada depois do último round, e vender cedo demais perde renda. Então venda <b>só quando a defesa precisar do dinheiro</b>, nesta ordem:</p>
+  <div class="sell">
+   <div><b>1. Antes do 63, 76/78 e 80</b>Se a defesa não segura, venda primeiro as fazendas menos eficientes (2-0-0 soltas, Marketplace). Mantenha bancos e BRF.</div>
+   <div><b>2. Bancos</b>Sempre <b>saque antes</b> de vender. Better Sell Deals faz tudo vender por 5% a mais.</div><div><b>Truque do 2-0-2</b>Antes de vender uma 2-0-0, suba para <b>2-0-2</b>: custa ~$780 e aumenta a venda em ~$906 (Impoppable). Lucro na hora, por causa do Banana Salvage.</div>
+   <div><b>3. Último round</b>No começo do round 80 (Hard) ou 100 (Impoppable), venda <b>tudo</b> que sobrou se precisar: a renda desse round já não serve pra nada.</div>
+   <div><b>Aperto?</b>Antes de vender fazenda boa, use o IMF Loan: é dinheiro na hora e se paga sozinho com a renda.</div>
+  </div></div>
+
+ <div class="fc"><h3>Quanto cada fazenda demora pra se pagar</h3>
+  <p class="note" style="margin:0 0 10px">Menos rounds = melhor. Rounds para se pagar no <b>Impoppable</b> (Hard entre parênteses), já com os seus knowledges, calculados com os preços e rendas da Blooncyclopedia. Dentro de uma Village 0-0-2 (−12% até tier 3) e com a Monkey City (+20%) ficam ainda menores.</p>
+  <div class="bars" id="bars"></div>
+  <p class="note" style="margin-top:10px">Monkey Bank considera esvaziar perto do limite. Para farm de XP de paragon: fazenda também recebe uma fatia do XP do round, mas o dinheiro extra vira mais cópias da torre alvo.</p></div>
+</div></section>
+
+  </section>
+
+<style>
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card h2{margin:0 0 6px;font-size:24px;line-height:1.1}
+.meta{color:var(--mute);font-size:14px;margin:0 0 10px}
+.score{display:inline-flex;align-items:center;gap:8px;font-weight:900}
+.score .big{font-size:30px;color:#1b0a24;border-radius:12px;padding:2px 10px 0}
+.reqs{list-style:none;padding:0;margin:10px 0;font-size:14px}
+.reqs li{padding:3px 0}
+.btn{border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:900;background:#2fae4f;color:#fff;box-shadow:0 4px 0 #1d7a35}
+.btn.off{background:#b3364a;box-shadow:0 4px 0 #7d2131}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tag{display:inline-block;background:#ffd23f;color:#3a2200;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:900}
+.save{font-size:13px;color:var(--mute)}
+.io{margin-top:10px}.io summary{cursor:pointer;font-weight:900;min-height:44px;display:flex;align-items:center}.io textarea{width:100%;font:14px monospace;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:8px;margin:6px 0}
+footer{padding:20px max(3vw,12px) 40px;max-width:1500px;margin:auto;color:var(--mute);font-size:13px}footer a{color:inherit}
+.en{font-style:italic;background:light-dark(#f6eefa,#351845);border-left:4px solid #b24ee8;padding:8px 10px;border-radius:8px;margin:10px 0}
+.warn{color:#d9485f;font-weight:800;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-width:44px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:900}.chip.on{color:#1b0a24;border-color:transparent}
+</style>
+  <aside class="side">
+    <div class="card" id="detail"><h2>Escolha um ícone</h2><p class="meta">Toque em qualquer knowledge da árvore para ver o que faz, a nota e o que falta para liberar.</p></div>
+    <div class="card">
+      <h2>Seu progresso</h2>
+      <p class="meta" id="totals"></p>
+      <div class="tools">
+        <button class="btn ghost" id="undo">Desfazer</button>
+        <button class="btn ghost" id="fill">Voltar ao meu print</button>
+        <button class="btn ghost" id="clear">Limpar tudo</button>
+      </div>
+      <p class="save" id="save">Salvo neste navegador.</p>
+      <details class="io"><summary>Levar progresso para outro aparelho</summary>
+        <p class="meta">Copie o código num aparelho e cole no outro.</p>
+        <textarea id="iotext" rows="3" aria-label="Código do progresso"></textarea>
+        <div class="tools"><button class="btn ghost" id="exp">Gerar e copiar código</button><button class="btn ghost" id="imp">Importar código</button></div>
+        <p class="save" id="iomsg"></p>
+      </details>
+      <p class="meta" id="ask" hidden></p>
+    </div>
+  </aside>
+</main>
+
+<style>
+.prio{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.list li:first-child{border-top:0}
+.pill{font:400 20px "Luckiest Guy";color:#1b0a24;border-radius:10px;text-align:center;padding:4px 0 1px}
+.list b{display:block;line-height:1.2}
+.list span{font-size:13px;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px}
+</style>
+
+<footer>Site de fã, sem fins comerciais. Descrições em inglês e dados de fazenda: <a href="https://www.bloonswiki.com/">Blooncyclopedia</a> (CC BY-NC-SA). Notas: guia de Parryable Flame na Steam. Bloons TD 6 e seus ícones são de Ninja Kiwi.</footer>
+<script>
+{
+const TREES={p:{n:'Primary',c:'#28b8ea',w:1550,h:1086,ry:[0,85,262,437,612,790,965]},x:{n:'Military',c:'#86d322',w:1451,h:1100,ry:[0,92,268,443,620,795,970,1150]},m:{n:'Magic',c:'#b24ee8',w:1467,h:1065,ry:[0,82,260,435,612,790,965]},s:{n:'Support',c:'#f2a12a',w:1442,h:1102,ry:[0,50,225,400,578,755,930,1110]},h:{n:'Heroes',c:'#f4cf1d',w:1464,h:1073,ry:[0,80,258,435,610,787,962]}};
+const PRINT='fasttack lifespan dartpops fastglue fraggy cheaprangs crossbowreach splatty fourfour aviglue doublecross solution everybody bonusglue morecash bonusmonkey naval airforce emt emergency bunch aerodarts ceramic ballistic takedowns maiming quad trade flanking defender subadmiral conscription sabotage superrange lingering tricks hotmagic brewing mmm warmoak flamejet tonic coldfront arcane vine manashield flat oms insider valban banks subsidy edu backroom inland toarms sell healthy veteran cooldowns deposits reach velocity quick splody scholar selftaught favors empowered mts discipline'.split(' ');
+const ORDER=['p','x','m','s','h'];
+const FOCUS=new Set(['edu','emt','pop','insight','selftaught','mts']);
+// tree, id, nome, x no print, linha, custo MM, pontos exigidos, pré-requisitos (precisa de todos), nota, efeito, comentário do guia
+const D=`h|reach|Heroic Reach|468|1|0|0||5|Heróis ganham ~+3 de alcance|Ajuda mais heróis de alcance curto, como Sauda e Pat Fusty|All heroes get slightly increased range.
+h|velocity|Heroic Velocity|468|2|0|0|reach|3|Projéteis de herói 20% mais rápidos|Na prática só ajuda a Adora|All Heroes' projectile speeds increased slightly.
+h|quick|Quick Hands|468|3|0|3|velocity|9.5|Heróis atacam 4% mais rápido|Grátis e forte, ajuda até o Benjamin|Makes all heroes attack 4% faster.
+h|splody|More 'Splody|795|1|0|0||4|Explosivos de herói +2 de pierce|Só ajuda Churchill e Striker, e é fraco|Heroes' explosives get +2 pierce per shot.
+h|scholar|Scholarships|795|2|0|0|splody|3|Treinar heróis custa 10% menos|Quase nunca importa|Hero training costs reduced by 10%.
+h|selftaught|Self Taught Heroes|795|3|0|3|scholar|9.5|Heróis ganham XP 10% mais rápido|Chega antes ao nível máximo, serve para todos|Heroes earn XP 10% faster.
+h|favors|Hero Favors|795|4|250|3|selftaught,quick|9|Custo base dos heróis 10% menor|Coloca o herói mais cedo e ganha XP por mais tempo|Heroes' base cost reduced by 10%.
+h|empowered|Empowered Heroes|795|5|500|8|favors|10|Heróis começam a partida no nível 3|Começar com habilidades é uma vantagem enorme|Heroes start each game at level 3.
+h|mts|Monkeys Together Strong|795|6|1000|8|empowered|8|Heróis ganham 5% mais XP por herói colocado (até 20%)|Melhor no co-op, mas bom no solo|Heroes receive 5% more experience per each Hero placed.
+h|discipline|Ability Discipline|1120|1|0|0||7|Recarga das habilidades nível 10 dos heróis 10% menor|Sólido; não ajuda o Geraldo|Hero level 10 Ability cooldowns reduced by 10%.
+h|mastery|Ability Mastery|1120|3|0|3|discipline|9|No nível 20, recarga da habilidade nível 3 fica 30% menor|Herói no máximo usa habilidade forte toda hora|At level 20, Heroes' level 3 Ability cooldown reduced by 30%.
+h|bbb|Big Bloon Blueprints|1120|5|500|8|mastery|8|Ataque básico dos heróis +1 de dano em MOABs|Melhor em heróis de ataque rápido (Gwendolin, Quincy, Adora, Churchill)|Heroes do +1 extra damage to MOAB-Class Bloons with their base attack.
+h|weak|Weak Point|1120|6|1000|8|mts,bbb|8.5|Heróis +1 de dano em Cerâmicos e Fortificados|Forte em Gwendolin, Quincy, Adora, Churchill; não vale para o Benjamin|All Heroes deal +1 damage to Ceramic & Fortified Bloons.
+s|flat|Flat Pack Buildings|435|1|0|0||6|Fazendas e Vilas 2% mais baratas e vendem por 2% a mais|Bom para começar a fazenda cedo|Farm and Village cost 2% less and sell for 2% more.
+s|oms|One More Spike|762|1|0|0||8|Pilhas da Spike Factory ganham +1 espinho|Ajuda muito o caminho do meio|Spike Factory stacks get +1 spike.
+s|insider|Insider Trades|353|2|0|0|flat|6.5|Desconto do Monkey Business vai de 10% para 12%|Útil em estratégias com Super Monkey|Monkey Business discount increases by 2%.
+s|valban|More Valuable Bananas|517|2|0|0|flat|8|Valuable Bananas paga 30% em vez de 25%|Deixa esse crosspath o melhor do Marketplace|Valuable Bananas upgrade increases to 30%.
+s|flld|First Last Line of Defense|843|2|0|0|oms|5|Primeira Spike Factory da partida custa $150 menos|Economia pequena, mas ajuda a ter Spike cedo|Purchase price of first Spike Factory each game is $150 less.
+s|banks|Bigger Banks|353|3|0|3|insider|8.5|Bancos guardam $2.500 a mais (IMF e Monkey-Nomics também)|Dá para acumular mais juros|Monkey Banks can hold 2500 extra money.
+s|subsidy|Farm Subsidy|517|3|0|3|valban|9|Primeira Banana Farm custa $100 menos|Começa a fazenda mais cedo e faz bola de neve|First Banana Farm each game costs 100 less.
+s|sentries|Vigilant Sentries|681|3|0|3|oms|4.5|Sentry Turrets duram 5 s a mais|Quase não se nota|Sentry Turrets last longer than normal.
+s|edu|Monkey Education|1158|3|0|3||6|Todos os macacos ganham 8% mais XP|Bom para upar mais rápido|All Monkeys XP earn rate increased by 8%.
+s|backroom|Backroom Deals|353|4|250|3|banks|7|Empréstimo do IMF +$1.000 e devolução de 40%|Forte se você usa muito o IMF|IMF Loan grants $1000 more and repay rate is 40%.
+s|inland|Inland Revenue Streams|517|4|250|3|subsidy|7|Bônus por pop do Monkey Town +10%|Dinheiro extra, mas Monkey Town é pouco usado|Monkey Town cash bonus increased by 10%.
+s|foams|Thicker Foams|681|4|250|3|sentries|6|Cleansing Foam acerta 3 bloons a mais|Tira camo, regrow e chumbo com mais eficiência|Cleansing Foam can hit 3 more Bloons before expiring.
+s|shreddy|Very Shreddy|843|4|250|3|flld|6|Espinhos do MOAB-SHREDR +1 de dano em MOABs|Mediano, melhora o SHREDR|MOAB SHREDR spikes do +1 extra damage to MOAB-Class Bloons.
+s|toarms|To ARMS!|1158|4|250|3|edu|8|Call to Arms dura 3 s a mais (15 → 18)|Com dois Call to Arms fica quase permanente|Call to Arms duration increased by 3 seconds.
+s|sell|Better Sell Deals|353|5|500|8|backroom|9|Todos os macacos vendem por 5% a mais|Usado em quase toda partida|All Monkeys sell for 5% more.
+s|healthy|Healthy Bananas|517|5|500|8|inland|9.5|Marketplace dá 1 vida por round, Central Market dá 3|Muito útil contra o boss Lych|Marketplaces now produce 1 life per round and Central Markets produce 3.
+s|traps|Big Traps|681|5|500|8|foams|4|Bloon Trap segura 530 de RBE em vez de 500|Pouco impacto|Bloon Trap can hold 30 more RBE.
+s|mines|Hi-Value Mines|843|5|500|8|shreddy|7|Spiked Mines custa $1.500 menos|Sobra dinheiro para fazenda ou defesa|Spiked Mines cost reduced by 1500.
+s|veteran|Veteran Monkey Training|995|5|500|8|toarms|9.5|Todas as torres atacam ~3% mais rápido|Buff amplo e de graça|All Monkeys reload time reduced by 3%.
+s|cooldowns|Global Ability Cooldowns|1320|5|500|8|toarms|8|Recarga de todas as habilidades 3% menor|De graça e útil|All Ability cooldowns for all Monkeys reduced by 3%.
+s|deposits|Bank Deposits|353|6|1000|14|sell|10|Bancos tier 4+ aceitam depósito do dinheiro da partida|Fez dos bancos a melhor fazenda; foi nerfado depois|Tier 4 and above Monkey Banks can take deposits from available in game cash.
+s|pop|Paragon of Power|995|6|1000|14|veteran,insight|9c|Paragons atacam ~20% mais rápido quando não há nenhum tier 5 da mesma torre na tela|Mais nova que o guia; nota do Claude. Ótima para quem joga com paragons|Paragons attack faster if there are no Tier 5 of the same tower.
+m|superrange|SUPER Range|380|1|0|0||1.5|Só o upgrade Super Range ganha 10% de alcance|Ganho minúsculo|Increased range for the Super Range upgrade.
+m|lingering|Lingering Magic|870|1|0|0||8|Projéteis mágicos duram 20% mais (inclui Wall of Fire)|Wall of Fire e shurikens teleguiados ganham bastante|Longer projectile lifespan for Wizard Monkey, Super Monkey, Skywarden, and Druid.
+m|tricks|Magic Tricks|1198|1|0|0||2|Guided Magic e Intense Magic custam $25 menos|Economia irrelevante|Guided Magic and Intense Magic cost 25 less.
+m|doubles|Cheaper Doubles|218|2|0|0|superrange|3.5|Double Shot do Ninja custa $50 menos|$50 é pouco|Ninja Double Shot cost reduced by 50.
+m|knockback|Heavy Knockback|380|2|0|0|superrange|5.5|Knockback do Super Monkey 5% mais forte|Há stalls melhores|Bloons hit by Knockback from Super Monkey are knocked back slightly harder.
+m|hotmagic|Hot Magic|870|2|0|0|lingering|9|Todas as torres mágicas estouram bloons congelados|Ninja etc. estouram congelados sem MIB ou Flash Bomb|All Magic type towers can pop Frozen Bloons.
+m|brewing|Speedy Brewing|1198|2|0|0|tricks|9|Poções do Alchemist recarregam 5% mais rápido|Berserker Brew mais rápido, que o autor acha roubado|All Alchemist's potions have 5% faster reload time.
+m|mmm|Mo' Monkey Money|1360|2|0|0|brewing|10|+10% de Monkey Money nas vitórias|Libera heróis e skins mais cedo|Earn 10% extra Monkey Money from game wins on any difficulty.
+m|diversion|Diversion Tactics|218|3|0|4|doubles|4.5|Chance do Distraction sobe para 20%|Continua sorte, melhora pouco|Increased chance to distract Bloons from Distraction upgrade.
+m|strike|Strike Down the False|380|3|0|4|knockback|5.5|Sun Avatar estoura bloons roxos|Útil, mas outras torres resolvem|Sun Avatar can pop Purple Bloons.
+m|warmoak|Warm Oak|708|3|0|4|hotmagic|3|Heart of Oak custa $100 menos|Já é barato|Heart of Oak cost reduced by 100.
+m|flamejet|Flame Jet|1035|3|0|4|tricks,hotmagic|5|Projéteis do Dragon's Breath 50% mais rápidos|Acerta melhor de longe, sem mais velocidade de ataque|Dragon's Breath flame projectiles move much faster.
+m|tonic|Strong Tonic|1198|3|0|4|brewing|3|Transforming Tonic dura 24 s em vez de 20|Quase não se nota|Transforming Tonic lasts longer.
+m|xray|X-Ray Ultra|380|4|250|4|strike|-|Super Monkeys enxergam e atiram através de obstáculos|Depende do mapa; sem nota, mas o autor recomenda|Ultravision allows Super Monkeys to see through and fire through blocking objects.
+m|coldfront|Cold Front|708|4|250|4|warmoak|8|Ball Lightning sempre congela (antes 25%)|Congelamento confiável|Ball Lightning's additional lightning bolts also freeze Bloons.
+m|arcane|Arcane Impale|1035|4|250|4|flamejet|6|Arcane Spike +1 de dano em MOABs e Cerâmicos|Aparece nos ataques rápidos do Archmage|Arcane Spike does extra damage to MOAB-Class and Ceramic Bloons.
+m|acid|Acid Stability|1198|4|250|4|tonic|2|Poças de ácido duram 5 s a mais|Não faz o upgrade valer a pena|Alchemists' acid pools last 5 seconds longer.
+m|tranquility|Deadly Tranquility|218|5|500|8|diversion|9|O Ninja de tier mais alto (Bloonjitsu, Grandmaster ou Ascended Shadow) joga 1 shuriken a mais|Deixa ninja + alch bem mais forte|1 Ninja at Bloonjitsu, Grandmaster Ninja, or Ascended Shadow, gets an extra shuriken per throw. Applies to your highest tier Ninja.
+m|onlyone|There Can Be Only One|380|5|500|8|xray|8|True Sun God pode virar Vengeful True Sun God|Muito forte, mas difícil fora de boss events e freeplay|There can be only one.
+m|vine|Vine Rupture|708|5|500|8|coldfront|4|Spirit of the Forest ganha habilidade que estoura as vinhas|Deixar as vinhas na pista dá mais dano|Grants Spirit of the Forest Druid a new ability to burst all track vines, doing big damage to all non-Lead Bloons. New vines will regrow after each Rupture.
+m|tornadoes|Tiny Tornadoes|708|6|1000|8|tranquility,coldfront,vine|9|Tornados do Druid soltam 3 tornadinhos ao acabar|Pega bloons perdidos, ótimo no round 63|Druid tornadoes spawn 3 smaller tornadoes when they expire.
+m|manashield|Mana Shield|1035|6|1000|8|arcane,oceans|10|Escudo que absorve até 25 vidas e recarrega devagar|Pode salvar uma partida|Creates a special shield that absorbs up to 25 lives for free. Recharges slowly each round if no Bloons leak.
+x|naval|Naval Upgrades|305|1|0|0||7.5|Buccaneer e Sub +1 de pierce por tiro|Forte no Sub|Monkey Buccaneer and Monkey Sub get +1 pierce per shot.
+x|airforce|Airforce Upgrades|795|1|0|0||6|Ace e Heli +1 de pierce por tiro|Útil no Heli|Monkey Aces and Heli Pilots of Tier 3 or higher get +1 pierce per shot.
+x|emt|Elite Military Training|1040|1|0|0||5|+1000 de XP para militares e XP 5% mais rápido|Inútil depois que tudo militar está liberado, exceto para XP de paragon|All Military Monkeys get a one-off +1000xp and earn xp in-game 5% faster permanently.
+x|emergency|Emergency Unlock|1367|1|0|0||5|Habilidade que destrava os Dartlings e acelera o giro|Ajuda no micro, sem dano|Activated ability toggle on: all Dartling Gunners follow cursor and get boosted swivel speed for a short time. When toggled off: all Dartling Gunners swap back to their previous target priority.
+x|bunch|Big Bunch|388|2|0|0|naval|6.5|Grape Shot dispara 6 uvas|Bom contra grupos|Grape Shot shoots 6 grapes.
+x|aerodarts|Accelerated Aerodarts|715|2|0|0|airforce|4.5|Dardos do Ace voam 50% mais rápido|Não aumenta velocidade de ataque|Darts from Monkey Aces fly faster.
+x|ceramic|Ceramic Shock|1205|2|0|0|emt|8.5|Tiros do Sniper deixam Cerâmicos 90% mais lentos por um instante|Ótimo no recheio de MOABs e no round 63|Sniper hits on Ceramic Bloons slow them down briefly.
+x|ballistic|Breaking Ballistic|225|3|0|4|naval|4|Ballistic Missile +1 de dano em Cerâmicos|Pequeno demais|Ballistic Missiles do more damage to Ceramic Bloons.
+x|takedowns|Faster Takedowns|388|3|0|4|bunch|6|MOAB Takedown recarrega 5 s mais rápido|Ajuda o Pirate Lord|MOAB Takedown Ability has 5 second faster cooldown.
+x|pineapples|Targeted Pineapples|715|3|0|4|aerodarts|6.5|Abacaxis só caem perto da pista|Tira a maior fraqueza do abacaxi|Pineapples are only dropped near tracks.
+x|razors|Rapid Razors|878|3|0|4|airforce|6.5|Razor Rotors estouram 25% mais rápido|Bom DPS pro Heli|Razor Rotors pop Bloons faster.
+x|burny|Extra Burny Stuff|1040|3|0|4|entry|8.5|Napalm estoura a cada 1 s (antes 1,25 s)|Vira um ótimo removedor de bloons|Burny Stuff pops every second.
+x|maiming|Cheaper Maiming|1205|3|0|4|ceramic|8.5|Maim MOAB custa $1.000 menos|Stun barato em MOABs (menos BADs)|Maim MOAB cost reduced by 1000.
+x|gorgon|Gorgon Storm|1367|3|0|4|emergency|8|Rocket Storm do Hydra atordoa bloons danificados|Stall subestimado|Hydra Rocket Storm stuns damaged Bloons for a short time.
+x|quad|Quad Burst|225|4|250|8|ballistic|9|Airburst Darts se dividem em 4|Spam de Sub muito mais forte|Airburst Darts split into 4 instead of 3.
+x|trade|Trade Agreements|388|4|250|8|takedowns|9|Merchantman rende +$20 por round|Forte pra fazenda de barco|Merchantman generates +$20 per round.
+x|coolant|Gun Coolant|715|4|250|8|pineapples|6.5|Aces atacam 10% mais rápido|Bom buff|Monkey Aces attack 10% faster.
+x|stripper|Paint Stripper|1040|4|250|8|burny|8|Mortar tira a fortificação dos DDTs|Facilita o round 99 no Impoppable|Mortar shattering shells removes Fortification from DDT Bloons.
+x|streams|Cross the Streams|1367|4|250|8|gorgon|1|Onde raios Plasma/Doom se cruzam surgem poças de dano|O autor chama de pior knowledge do jogo|Where Plasma or Doom beams cross on the track they create temporary plasma pools.
+x|flanking|Flanking Maneuvers|225|5|500|8|quad,trade|1.5|Sniper, Sub e Buccaneer atacam 10% mais rápido na mira Last|Mirar em Last atrapalha mais que ajuda|Sniper, Monkey Sub, & Monkey Buccaneer attack 10% faster when set to 'Last' targeting priority.
+x|wingmonkey|Wingmonkey|550|5|500|8|aeronautic|-|Aces ganham uma rota de ataques escalonados|Depende do mapa; sem nota|Advanced flight pathing that coordinates multiple Monkey Aces on staggered attack runs.
+x|aeronautic|Aeronautic Subsidy|715|5|500|8|coolant|7.5|Tier 5 do Ace custa 10% menos|Deixa o Flying Fortress mais acessível|Monkey Ace tier 5 upgrades cost 10% less.
+x|chinooks|Charged Chinooks|878|5|500|8|razors|4|Habilidades do Chinook dão 25% mais vidas e dinheiro|Fazendas e barcos rendem mais|Chinook Activated Abilities give 25% more lives and cash.
+x|battery|Budget Battery|1040|5|500|8|stripper|3|Artillery Battery custa $600 menos|Desconto pequeno|Artillery Battery cost reduced by 600.
+x|defender|Master Defender|1205|5|500|8|maiming|1.5|Habilidade do Elite Defender sem recarga|Só ativa depois de perder vida|Elite Defender has no cooldown.
+x|subadmiral|Sub Admiral|225|6|1000|14|flanking|9|Buff do Sub Commander vale pra todos os Subs|Grande upgrade pro Sub Commander|Sub Commander affects all Monkey Subs on screen.
+x|conscription|Military Conscription|388|6|1000|14|trade|10|Primeiro militar da partida custa 1/3 menos|Ótimo em partidas apertadas|Purchase price of first Military Monkey each game is two thirds the normal.
+x|logistics|Advanced Logistics|715|6|1000|14|aeronautic,doorgunner|10|Custo base dos militares 5% menor|Soma com a Conscription|All Military Monkeys base costs reduced by 5%.
+x|doorgunner|Door Gunner|878|6|1000|14|chinooks|6.5|Torres tier 4- atacam enquanto o Special Ops Heli carrega|Divide recarga com o Redeploy|Special Poperations Heli allows tier 4 and below Monkey Towers to attack Bloons while in transit.
+x|sabotage|Big Bloon Sabotage|795|7|1000|14|subadmiral,defender|10|MOABs nascem com 10% de dano (não vale para bosses)|Uma das melhores do jogo; fica abaixo do print|All MOAB-Class Bloons spawn in a partially damaged state.
+p|fasttack|Fast Tack Attacks|383|1|0|0||7|Tack Shooter ataca 8% mais rápido|Bom pra estratégias de Tack|Tack Shooter attack speed increased by 8%.
+p|lifespan|Increased Lifespan|873|1|0|0||1|Projéteis de Dart, Bomb, Tack e Glue duram mais|Quase nunca útil|Longer projectile lifespan for Dart Monkey, Bomb Shooter, Tack Shooter and Glue Gunner.
+p|dartpops|Extra Dart Pops|1198|1|0|0||6.5|Dart Monkey +1 de pierce|Ajuda no início|Dart Monkeys get +1 pierce to all shots.
+p|poppy|Poppy Blades|220|2|0|0|hardtacks|5|Blade Shooter +2 de pierce|A habilidade já resolve|Blade Shooter upgrade gets +2 pierce.
+p|hardtacks|Hard Tacks|383|2|0|0|fasttack|8|Tachinhas estouram bloons congelados|Ótimo combo Tack + Ice|Tack Shooter tacks can pop Frozen Bloons.
+p|fastglue|Fast Glue|545|2|0|0|fasttack|5|Glue Gunner ataca 10% mais rápido|Ajuda no começo|Glue Gunner 10% increased attack speed.
+p|fraggy|Fraggy Frags|710|2|0|0|lifespan|6|Frag Bombs soltam 2 fragmentos a mais|Bom contra pretos e DDTs|Frag bombs get 2 extra frags.
+p|cheaprangs|Cheap 'Rangs|1035|2|0|0|lifespan|6|Boomerang custa $50 menos|Ajuda em half cash|Base cost of Boomerang Thrower reduced by 50.
+p|crossbowreach|Crossbow Reach|1198|2|0|0|dartpops|2|Crossbow +3 de alcance|Pequeno demais|Crossbow range increased.
+p|inferno|Big Inferno|220|3|0|5|poppy|2.5|Inferno Ring +3 de raio|Ganho pequeno|Inferno Ring upgrade gets +3 burst radius.
+p|icychill|Icy Chill|383|3|0|5|hardtacks|2.5|Raio de congelamento +3|Ajuda um pouco o Ice|Freeze radius slightly increased.
+p|splatty|More Splatty Glue|545|3|0|5|fastglue|5|Glue Splatter acerta até 8 bloons|Ajuda em rushes densos|Glue Splatter can affect 2 extra Bloons per shot.
+p|clusters|Budget Clusters|710|3|0|5|fraggy|8|Cluster Bombs custam $100 menos|Ótimo pra estratégias de cluster|Bomb Shooter's Cluster Bombs cost reduced by 100.
+p|recurring|Recurring 'Rangs|873|3|0|5|bounce|7.5|Bumerangues que voltam são lançados de novo|Muito dano no início|Boomerangs that return to the Boomerang Monkey will be thrown a second time.
+p|bounce|Extra Bounce|1035|3|0|5|cheaprangs|7|Ricochet quica até 80 vezes, +30 de pierce|Bom aumento de dano|Increases Boomerang Ricochet pierce by 30.
+p|fourfour|4 and 4|1198|3|0|5|crossbowreach|4|Triple Shot dispara 4 dardos a cada 4º tiro|O dardo extra costuma errar|Dart Monkey's triple shot gets 4 darts every 4th shot.
+p|forcevforce|Force vs Force|1362|3|0|5|crossbowreach|6|Juggernaut +2 de dano em MOABs|Melhor no Ultra-Juggernaut|Juggernaut does +2 damage per shot to MOAB-Class Bloons.
+p|socold|So... Cold...|383|4|250|8|icychill|5.5|Permafrost deixa 60% mais lento|Bom stall, raramente necessário|Ice Monkey's Permafrost upgrade slows by 60%.
+p|aviglue|Aviation Grade Glue|545|4|250|8|splatty|7|MOAB Glue deixa MOABs mais lentos (37,5% → 50%)|Stall barato e confiável|MOAB Glue slows more than normal.
+p|mauler|Mega Mauler|873|4|250|8|aviglue,hardpress|8|MOAB Mauler +2 de dano por acerto|Forte pra spam de Mauler|MOAB Mauler does more damage per hit.
+p|hardpress|Hard Press|1035|4|250|8|bounce|8|MOAB Press empurra 30% mais longe|Ótimo no round 98|MOAB Press pushes back 30% further.
+p|doublecross|Master Double Cross|1198|4|250|8|fourfour|7|Permite dois Crossbow Masters|Muito útil em boss events|Allows you to have TWO Crossbow Masters.
+p|cryo|Big Cryo Blast|220|5|500|10|socold|6|Explosão do Cryo Cannon +5 de raio|Ajuda um pouco contra DDTs|Cryo Cannon gets increased blast radius.
+p|hypothermia|Hypothermia|383|5|500|10|socold|4.5|Snowstorm congela 1 s a mais|Fraco, serve de degrau|Snowstorm freezes Bloons for longer.
+p|solution|Cheaper Solution|545|5|500|10|aviglue|6.5|Bloon Liquifier custa $1.000 menos|Bom em half cash|Bloon Liquefier cost reduced by 1000.
+p|impact|Violent Impact|710|5|500|10|clusters|8.5|Bloon Impact atordoa 25% mais tempo|Stun quase permanente|Bomb Shooter's Bloon Impact stuns for 25% longer.
+p|bionic|Bionic Augmentation|873|5|500|10|longturbo|2|Bionic Boomerang vê camo durante o Turbo Charge|Redundante|While Turbo Charge is active, Bionic Boomerang is able to target Camo Bloons.
+p|longturbo|Long Turbo|1035|5|500|10|hardpress|7|Turbo Charge dura 15 s|Sólido|Boomerang Turbo Charge ability lasts 15 seconds.
+p|everybody|Come On Everybody!|1198|5|500|10|doublecross|6.5|Primárias atacam 5% mais rápido ou custam 5% menos, conforme o tier|O desconto ajuda em half cash|Primary towers attack 5% faster if all are below tier 3, and cost 5% less if all are tier 3 or 4.
+p|bonusglue|Bonus Glue Gunner|545|6|1000|10|solution|9.5|Começa a partida com um Glue Gunner grátis|Bom começo grátis|Start each game with 1 free Glue Gunner! (Only 1 free Monkey Tower per game)
+p|morecash|More Cash|873|6|1000|10|bonusglue,bonusmonkey|10|+$200 de dinheiro inicial|Dinheiro grátis em todo modo|Increase starting cash by 200.
+p|bonusmonkey|Bonus Monkey!|1198|6|1000|10|everybody|10|Começa a partida com um Dart Monkey grátis|Carrega o início|Start each game with 1 free Dart Monkey! (Only 1 free Monkey Tower per game)
+x|entry|Explosive Entry|1035|2|0|0||2c|Se a única torre (fora heróis) for um Mortar tier 0, ele ataca 2x mais rápido com 75% menos pierce|Fraco como torre inicial, a wiki diz que piora em Races; vale como degrau para o Extra Burny Stuff|While the only non-Hero Monkey placed is a tier 0 Mortar, it has double attack rate but 75% reduced pierce.
+x|comortared|Comortarated Strike|1040|6|1000|14|battery|6c|Habilidade que mira todos os Mortars num ponto de uma vez|Qualidade de vida boa para quem usa muitos Mortars|Activated Ability: retargets all of your Mortars to one selected location.
+m|coral|Coral Sharpening|1360|3|0|4||7c|Mermonkey 3xx+ dá pierce extra às torres próximas (10% / 20% / 40%)|O patch tirou esse buff do Abyss Dweller e moveu pra cá; bom se você usa Mermonkey de suporte|Abyss Dweller grants nearby monkeys a 10% bonus pierce, Abyssal Warrior grants 20% and Lord of the Abyss 40%.
+m|splash|Make A Splash|1360|4|250|4|coral|4c|Echosense também aumenta o tamanho do projétil do Mermonkey em 3% por stack|Buff pequeno, nicho|Echosense also increases Mermonkey projectile size 3% per stack.
+m|oceans|The Ocean's Chosen|1360|6|1000|8|splash|5c|Mermonkeys +10% de alcance na água; com só 1 Mermonkey, upgrades 10% mais baratos e congela 50% mais|Útil se joga com um Mermonkey só; caro|Mermonkey have another 10% range in water. While only 1 Mermonkey placed, its upgrades are 10% cheaper and freezes 50% longer.
+s|earlybird|The Early Bird|997|1|0|0||5c|Primeira Golden Eagle da partida custa $300 menos|Desconto ok no começo para quem usa Beast Handler|First Golden Eagle each game costs $300 less.
+s|laser|Laser Beam Sharks|997|2|0|0|earlybird|7c|Great White, Orca e Megalodon ganham um ataque de laser extra de dano alto|Dano extra de graça para o caminho dos tubarões|One simple request: sharks with laser beams attached to their heads!
+s|philo|Philosoraptors|997|3|0|3|laser,edu|5c|+1 nas rolagens de inteligência do Velociraptor; dinos do mesmo tier atacam até 30% mais rápido|Nicho, só para quem monta vários dinos|+1 to all Velociraptor intelligence rolls! Also if all Dinos are the same tier and unmerged, they attack 10% faster for each extra placed up to 30%.
+s|insight|Degrees Of Insight|843|6|1000|14|mines|8c|Ao criar um paragon, mostra o grau que ele vai ter (até o maior que você já fez)|Muito útil para o seu objetivo: tira o chute na hora de montar paragon|Paragon creation prompts will predict the resulting Paragon degree, up to the highest previously achieved for that Paragon.
+s|suns|Sun's Enlightenment|1320|6|1000|14|cooldowns|4c|Mostra quanto cada categoria sacrificou no Sun Temple e no True Sun God|Só qualidade de vida para quem faz Sun Temple|Awaken the true knowledge of the Sun Temple.
+s|united|United In Our Differences|843|7|2500|20||4c|Com só 1 de cada macaco colocado, todos atacam 1% mais rápido|Bônus pequeno para o preço de 2.500 MM|While only 1 of any Monkey is placed, all placed Monkeys attack 1% faster.`;
+const N=D.split('\n').map(l=>{const a=l.split('|');return{t:a[0],id:a[1],name:a[2],x:+a[3],row:+a[4],cost:+a[5],req:+a[6],pre:a[7]?a[7].split(','):[],r:a[8]==='-'?null:parseFloat(a[8]),cl:a[8].endsWith('c'),eff:a[9],why:a[10],en:a[11]}});
+const BY=Object.fromEntries(N.map(n=>[n.id,n]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let my={};
+const R=n=>my[n.id]!=null&&(n.r==null||n.cl)?my[n.id]:n.r;
+const col=r=>r==null?'#9b8fa6':r>=9?'#2fd164':r>=7?'#a6dc2a':r>=5?'#f6c92e':r>=3?'#f28c28':'#e8434f';
+const rtxt=r=>r==null?'?':(r%1?String(r).replace('.',','):r);
+
+let owned=new Set(PRINT),hist=[],tab='x',sel=null;
+try{tab=localStorage.getItem('mk.tab')||'x';const L=JSON.parse(localStorage.getItem('mk.v2')||'null');if(L){owned=new Set(L.owned.filter(id=>BY[id]));my=L.my||{}}}catch(e){}
+{const k=location.hash.slice(1);if(TREES[k]||k==='prio'||k==='farm')tab=k;}
+
+const inv=(t,row)=>N.filter(n=>n.t===t&&n.row<row&&owned.has(n.id)).length;
+function status(n){
+  if(owned.has(n.id))return'own';
+  const preOk=n.pre.every(p=>owned.has(p));
+  const ptsOk=inv(n.t,n.row)>=n.req;
+  if(preOk&&ptsOk)return'avail';
+  return'locked';
+}
+function missing(n){
+  const m=[];
+  const mp=n.pre.filter(p=>!owned.has(p));if(mp.length)m.push({k:'pre',n:mp.length,ids:mp});
+  const have=inv(n.t,n.row);if(have<n.req)m.push({k:'pts',n:n.req-have});
+  return m;
+}
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=ORDER.map(t=>{
+    const all=N.filter(n=>n.t===t),h=all.filter(n=>owned.has(n.id)).length;
+    return`<button class="tab" role="tab" aria-selected="${t===tab}" data-t="${t}" style="${t===tab?'':'border-bottom:4px solid '+TREES[t].c}">${TREES[t].n}<small>${h}/${all.length}</small></button>`}).join('')+
+    `<button class="tab" role="tab" aria-selected="${tab==='prio'}" data-t="prio">Prioridades</button><button class="tab" role="tab" aria-selected="${tab==='farm'}" data-t="farm">Fazenda</button>`;
+}
+
+function renderTree(){
+  const board=document.getElementById('board');
+  const fm=tab==='farm';document.getElementById('farm').style.display=fm?'block':'none';document.getElementById('prio').hidden=fm;document.querySelector('.side').hidden=fm;document.querySelector('.wrap').style.gridTemplateColumns=fm?'minmax(0,1fr)':'';
+  if(tab==='prio'||fm){board.hidden=true;return}
+  board.hidden=false;
+  const T=TREES[tab],RY=T.ry,nodes=N.filter(n=>n.t===tab),maxRow=Math.max(...nodes.map(n=>n.row));
+  const H=Math.max(T.h,RY[maxRow]+125),y0=0;
+  let s=`<rect x="0" y="0" width="${T.w}" height="${H}" fill="#5d1d72"/><image href="bg/${tab}.jpg" x="0" y="0" width="${T.w}" height="${T.h}"/>`;
+  if(H>T.h)s+=`<rect x="0" y="${T.h-2}" width="${T.w}" height="${H-T.h+2}" fill="#4f1863"/>`;
+  // ligações para o que fica fora do print, e destaque dos caminhos já comprados
+  for(const n of nodes)for(const p of n.pre){const a=BY[p];if(!a)continue;
+    const both=owned.has(p)&&owned.has(n.id),out=RY[n.row]+40>T.h;
+    if(!both&&!out)continue;
+    const d=a.x===n.x?`M${a.x},${RY[a.row]+60}V${RY[n.row]-62}`:`M${a.x},${RY[a.row]+60}V${RY[n.row]}H${n.x+(a.x<n.x?-64:64)}`;
+    s+=`<path d="${d}" fill="none" stroke="${both?'#ffe066':'#fff'}" stroke-width="${both?9:6}" stroke-opacity="${both?.85:.6}" ${both?'':'stroke-dasharray="14 10"'} stroke-linecap="round"/>`}
+  for(const n of nodes){
+    const st=status(n),c=col(R(n)),y=RY[n.row],out=y+40>T.h;
+    const words=n.name.split(' ');let l1='',l2='';
+    for(const w of words){if((l1+' '+w).trim().length<=14&&!l2)l1=(l1+' '+w).trim();else l2=(l2+' '+w).trim()}
+    s+=`<g class="node ${st==='own'?'own':st==='avail'?'avail':'locked'} ${sel===n.id?'sel':''}" data-id="${n.id}" tabindex="0" role="button" aria-label="${esc(n.name)}">
+      ${out?`<circle cx="${n.x}" cy="${y}" r="58" fill="#3a0f49"/><text x="${n.x}" y="${y+12}" class="badge" style="fill:#fff;font-size:34px">?</text>`:''}
+      <circle class="shade" cx="${n.x}" cy="${y}" r="60"/>
+      <circle class="ring" cx="${n.x}" cy="${y}" r="64" fill="none" stroke="${c}" stroke-width="${st==='locked'?5:11}" stroke-opacity="${st==='locked'?.55:1}"/>
+      <circle class="selr" cx="${n.x}" cy="${y}" r="78" fill="none"/>
+      <circle cx="${n.x+50}" cy="${y-48}" r="27" fill="${c}" stroke="#24062f" stroke-width="4"/>
+      <text x="${n.x+50}" y="${y-38}" class="badge"${R(n)!=null&&R(n)%1?' style="font-size:19px"':''}>${rtxt(R(n))}</text>
+      ${st==='own'?`<circle cx="${n.x-50}" cy="${y-48}" r="22" fill="#fff" stroke="#24062f" stroke-width="4"/><path d="M${n.x-61},${y-48}l8,9l15,-17" fill="none" stroke="#1d9a43" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`:''}
+      ${FOCUS.has(n.id)?`<circle cx="${n.x-50}" cy="${y+44}" r="18" fill="#ffd23f" stroke="#24062f" stroke-width="4"/><text x="${n.x-50}" y="${y+52}" class="badge" style="font-size:20px">XP</text>`:''}
+      <text x="${n.x}" y="${y+88}" class="lbl">${esc(l1)}</text>${l2?`<text x="${n.x}" y="${y+112}" class="lbl">${esc(l2)}</text>`:''}
+      <circle class="hit" cx="${n.x}" cy="${y}" r="72"/></g>`}
+  const svg=document.getElementById('tree');
+  svg.setAttribute('viewBox',`0 0 ${T.w} ${H}`);
+  svg.innerHTML=s;
+  const t=T,all=nodes.length,h=nodes.filter(n=>owned.has(n.id)).length;
+  const reqs=[...new Set(nodes.map(n=>n.req))].filter(r=>r>0).sort((a,b)=>a-b);
+  const next=reqs.find(r=>h<r);
+  const av=nodes.filter(n=>status(n)==='avail').length;
+  document.getElementById('bar').innerHTML=`<b>${t.n}</b><span>${h} de ${all} comprados</span><span>${av} liberados para comprar</span><span>${next?`faltam ${next-h} ponto(s) para a linha de ${next}`:'todas as linhas de pontos liberadas'}</span>`;
+}
+
+function renderLegend(){
+  document.getElementById('legend').innerHTML=[['#2fd164','9–10 compre'],['#a6dc2a','7–8,5 bom'],['#f6c92e','5–6,5 ok'],['#f28c28','3–4,5 fraco'],['#e8434f','0–2,5 evite'],['#9b8fa6','sem nota']].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')+
+  `<span>Notas dos 11 novos e do Paragon of Power são minhas · Anel grosso = já tem ou dá pra comprar · escuro = travado · <b style="color:#ffd23f">XP</b> = ajuda a farmar paragon</span>`;
+}
+
+function renderDetail(){
+  const el=document.getElementById('detail');
+  if(!sel){return}
+  const n=BY[sel],st=status(n),c=col(R(n)),have=inv(n.t,n.row);
+  const pre=n.pre.map(p=>`<li>${owned.has(p)?'✅':'⬜'} ${esc(BY[p].name)}</li>`).join('');
+  el.innerHTML=`<h2>${esc(n.name)}</h2>
+   <p class="meta">${TREES[n.t].n} · linha ${n.row} · ${n.cost?n.cost+' de Monkey Money':'grátis em MM'} ${FOCUS.has(n.id)?'<span class="tag">ajuda a farmar paragon</span>':''}</p>
+   <p class="score"><span class="big" style="background:${c}">${rtxt(R(n))}</span><span>${n.r!=null?(n.cl?'nota do Claude (não está no guia)':'nota do guia'):my[n.id]!=null?'sua nota':'sem nota no guia'}</span></p>
+   <p class="en">“${esc(n.en)}”</p><p><b>Em português:</b> ${esc(n.eff)}</p><p><b>${n.cl?'Claude':'Guia'}:</b> ${esc(n.why)}</p>
+   <ul class="reqs">${n.req?`<li>${have>=n.req?'✅':'⬜'} ${n.req} pontos nesta árvore acima desta linha (você tem ${have})</li>`:''}${pre?`<li><b>${n.pre.length>1?'Precisa de todos:':'Precisa de:'}</b></li>${pre}`:''}</ul>
+   ${st==='own'&&missing(n).length?'<p class="warn">Você tem, mas falta requisito marcado. Normal se comprou antes do patch que mudou a árvore.</p>':''}
+   <button class="btn ${st==='own'?'off':''}" id="tog">${st==='own'?'Desmarcar':'Já tenho'}</button>
+   ${(n.r==null||n.cl)?`<p class="meta" style="margin:14px 0 6px">Sua nota para este:</p><div class="chips">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button class="chip${my[n.id]===v?' on':''}" data-v="${v}" style="${my[n.id]===v?'background:'+col(v):''}">${v}</button>`).join('')}<button class="chip" data-v="0">limpar</button></div>`:''}`;
+  el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(v)my[n.id]=v;else delete my[n.id];save();render()});
+  document.getElementById('tog').onclick=()=>toggle(n.id);
+}
+
+function item(n,extra){return`<li data-id="${n.id}"><span class="pill" style="background:${col(R(n))}">${rtxt(R(n))}</span><div><b>${esc(n.name)}</b><span>${TREES[n.t].n} · ${extra}</span></div></li>`}
+function renderPrio(){
+  const el=document.getElementById('prio');
+  const rank=(a,b)=>(R(b)??5.5)-(R(a)??5.5);
+  const notOwned=N.filter(n=>!owned.has(n.id));
+  const pool=tab==='prio'?notOwned:notOwned.filter(n=>n.t===tab);
+  const avail=pool.filter(n=>status(n)==='avail').sort(rank);
+  const near=pool.filter(n=>{if(status(n)!=='locked')return false;const m=missing(n);return m.length===1&&(m[0].k==='pre'?m[0].ids.every(p=>status(BY[p])==='avail'):m[0].n<=3)}).sort(rank);
+  const focus=notOwned.filter(n=>FOCUS.has(n.id));
+  const side=ORDER.map(t=>{const a=notOwned.filter(n=>n.t===t&&status(n)!=='locked');return{t,v:a.reduce((s,n)=>s+(R(n)??5),0),k:a.length}}).sort((a,b)=>b.v-a.v);
+  const why=n=>{const m=missing(n)[0];return m.k==='pts'?`faltam ${m.n} ponto(s) na árvore`:`depois de ${m.ids.map(p=>BY[p].name).join(' e ')}`};
+  el.innerHTML=`<div class="prio">
+   <div class="card"><h2>Compre agora</h2><p class="meta">${tab==='prio'?'Todas as árvores':TREES[tab].n}, da maior nota para a menor.</p>${avail.length?`<ul class="list">${avail.slice(0,12).map(n=>item(n,n.cost?n.cost+' MM':'sem custo em MM')).join('')}</ul>`:'<p class="empty">Nada liberado aqui. Veja as outras abas ou o que está a 1 passo.</p>'}</div>
+   <div class="card"><h2>A 1 passo</h2><p class="meta">Travados que liberam com uma compra ou poucos pontos.</p>${near.length?`<ul class="list">${near.slice(0,10).map(n=>item(n,why(n))).join('')}</ul>`:'<p class="empty">Nada perto de liberar.</p>'}</div>
+   <div class="card"><h2>Lado que mais vale</h2><p class="meta">Soma das notas do que você pode comprar agora em cada árvore.</p><ul class="list">${side.map(o=>`<li data-tab="${o.t}"><span class="pill" style="background:${TREES[o.t].c}">${Math.round(o.v)}</span><div><b>${TREES[o.t].n}</b><span>${o.k} knowledge(s) liberado(s)</span></div></li>`).join('')}</ul>
+   ${focus.length?`<p class="meta" style="margin-top:10px">Para farmar paragon, ainda falta: ${focus.map(n=>esc(n.name)).join(', ')}.</p>`:'<p class="meta" style="margin-top:10px">Você já tem todas as que ajudam a farmar XP de paragon.</p>'}</div></div>`;
+}
+
+function renderTotals(){
+  const h=owned.size;
+  document.getElementById('totals').textContent=`${h} de ${N.length} knowledges marcados.`;
+}
+function render(){renderTabs();renderTree();renderPrio();renderTotals();renderDetail()}
+
+let db=null,docRef=null,timer=null;
+function save(){
+  try{localStorage.setItem('mk.v2',JSON.stringify({owned:[...owned],my}))}catch(e){}
+  if(!docRef)return;
+  clearTimeout(timer);timer=setTimeout(async()=>{
+    try{await docRef.set({v:2,owned:[...owned],my,at:Date.now()});document.getElementById('save').textContent='Salvo na sua conta — aparece no celular e no PC.'}
+    catch(e){document.getElementById('save').textContent='Salvo só neste navegador.'}},700);
+}
+function toggle(id){hist.push([...owned]);if(hist.length>50)hist.shift();owned.has(id)?owned.delete(id):owned.add(id);save();render()}
+function pick(id){sel=id;render();if(innerWidth<980)document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;try{localStorage.setItem('mk.tab',tab)}catch(_){}history.replaceState(null,'','#'+tab);render()});
+const tree=document.getElementById('tree');
+tree.addEventListener('click',e=>{const g=e.target.closest('.node');if(g)pick(g.dataset.id)});
+tree.addEventListener('keydown',e=>{const g=e.target.closest('.node');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.id)}});
+document.getElementById('prio').addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;if(li.dataset.tab){tab=li.dataset.tab;render();scrollTo({top:0,behavior:'smooth'});return}const n=BY[li.dataset.id];if(n){tab=n.t;sel=n.id;render();scrollTo({top:0,behavior:'smooth'})}});
+document.getElementById('undo').onclick=()=>{if(hist.length){owned=new Set(hist.pop());save();render()}};
+const ask=document.getElementById('ask');
+function confirmBtn(msg,fn){ask.hidden=false;ask.innerHTML=`${esc(msg)} <button class="btn" id="yes">Sim</button> <button class="btn ghost" id="no">Não</button>`;document.getElementById('yes').onclick=()=>{ask.hidden=true;fn()};document.getElementById('no').onclick=()=>ask.hidden=true}
+document.getElementById('fill').onclick=()=>confirmBtn('Voltar a marcação para o que aparece aceso nos seus prints de 06/12?',()=>{hist.push([...owned]);owned=new Set(PRINT);save();render()});
+document.getElementById('clear').onclick=()=>confirmBtn('Desmarcar todos os knowledges?',()=>{hist.push([...owned]);owned=new Set();save();render()});
+
+const BARS=[['Monkey Bank','2-3-0',10,11,'~$760/round em média','#2fd164'],['Research Facility','4-2-0',14,16,'$1.950/round','#2fd164'],['Marketplace','0-2-3',15,16,'$416/round + vida','#a6dc2a'],['Central Market','0-2-4',15,17,'$1.456/round + 3 vidas','#a6dc2a'],['Greater Production','2-0-0',16,18,'$160/round','#a6dc2a'],['Plantation','3-2-0',17,19,'$416/round','#f28c28'],['Banana Farm','0-0-0',17,19,'$80/round','#f28c28'],['Banana Central','5-2-0',19,22,'$7.800/round (+25% nas BRF)','#e8434f']];
+document.getElementById('bars').innerHTML=BARS.map(([n,c,hd,ip,d,col])=>`<div class="br"><div><b>${n}</b><br><span class="note">${c} · ${d}</span></div><div class="tr"><div class="fl" style="width:${ip/22*100}%;background:${col}"></div></div><div class="n">${ip} <span class="note">(H ${hd})</span></div></div>`).join('');
+document.getElementById('exp').onclick=async()=>{const t=document.getElementById('iotext'),m=document.getElementById('iomsg');t.value=btoa(unescape(encodeURIComponent(JSON.stringify({v:2,owned:[...owned],my}))));try{await navigator.clipboard.writeText(t.value);m.textContent='Código copiado.'}catch(e){t.select();m.textContent='Código gerado: copie da caixa.'}};
+document.getElementById('imp').onclick=()=>{const t=document.getElementById('iotext'),m=document.getElementById('iomsg');try{const d=JSON.parse(decodeURIComponent(escape(atob(t.value.trim()))));if(!Array.isArray(d.owned))throw 0;hist.push([...owned]);owned=new Set(d.owned.filter(id=>BY[id]));my=d.my&&typeof d.my==='object'?d.my:{};save();render();m.textContent='Progresso importado.'}catch(e){m.textContent='Código inválido.'}};
+renderLegend();render();
+
+(async()=>{try{
+  if(!window.claude||!claude.use)return;
+  const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+  if(!d||!u)return;
+  const uid=await u.id();if(!uid)return;
+  db=d;docRef=db.collection('data/users/'+uid).doc('mk');
+  const snap=await docRef.get();
+  const data=snap&&typeof snap.data==='function'?snap.data():(snap&&snap.data!==undefined?snap.data:snap);
+  if(data&&data.v===2&&Array.isArray(data.owned)){owned=new Set(data.owned.filter(id=>BY[id]));my=data.my||{};try{localStorage.setItem('mk.v2',JSON.stringify({owned:[...owned],my}))}catch(e){}render()}
+  else save();
+  document.getElementById('save').textContent='Salvo na sua conta — aparece no celular e no PC.';
+}catch(e){}})();
+}
+</script>
+</body>
+</html>
