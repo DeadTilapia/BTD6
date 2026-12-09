@@ -243,6 +243,50 @@ button{font:inherit;cursor:pointer}
  <p class="note">Lista e recompensas: bloon.games e Blooncyclopedia. Algumas dicas são sugestões minhas, sem garantia de que sejam o caminho oficial.</p>
 </div></section>
 
+<style>
+#tw{display:none}
+.twhero{background:linear-gradient(135deg,#2f9e6a,#1b6b47);color:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 6px 0 #10452d}
+.twhero h2{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.05}.twhero p{margin:6px 0 0;font-weight:700;max-width:65ch}
+.twgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.tc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.pair{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pair .ic{width:72px;height:72px;border-radius:16px;background:light-dark(#eef7f1,#1b2f24);display:grid;place-items:center;flex:none}
+.pair .ic img{max-width:62px;max-height:62px}
+.pair .ic.txt{font:400 18px "Luckiest Guy";color:#2f9e6a;text-align:center;line-height:1}
+.pair .plus{font:400 26px "Luckiest Guy";color:var(--mute)}
+.pair .hn{display:flex;flex-direction:column}
+.pair .hn b{font:400 22px "Luckiest Guy";letter-spacing:.02em;line-height:1.05}
+.pair .hn span{font-size:13px;color:var(--mute);font-weight:800}
+.alt{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:var(--mute)}.alt img{width:34px;height:34px}
+.tc h5{margin:4px 0 0;font-size:13px;text-transform:none;color:#2f9e6a;font-weight:900}
+.tc ul{margin:0;padding-left:18px;font-size:15px}.tc li{margin:3px 0}
+</style>
+<section id="tw"><div class="fm">
+ <div class="twhero"><h2>Torre + herói</h2><p>Qual herói usar com cada torre e como farmar o XP dela. O herói não divide o XP com as torres: se ele é o que deixa você jogar só com a torre alvo, vale mais que o Benjamin.</p></div>
+ <div class="twgrid">
+  <div class="tc"><div class="pair"><div class="ic"><img src="img/t_bomb.png" alt="Bomb Shooter"></div><span class="plus">+</span><div class="ic"><img src="img/h_striker.png" alt="Striker Jones"></div><div class="hn"><b>Striker Jones</b><span>Bomb Shooter · grátis</span></div></div>
+   <h5>Por quê</h5><ul><li>É o herói das builds de Bomb Shooter e Mortar: fortalece as bombas.</li></ul>
+   <h5>Como farmar</h5><ul><li>A Bomb aguenta sozinha: MOAB Eliminator (x-5-x) contra MOABs e Recursive Cluster (x-x-4) contra grupos.</li><li>Mapa Expert, Impoppable até o 100.</li></ul></div>
+
+  <div class="tc"><div class="pair"><div class="ic"><img src="img/t_ice.png" alt="Ice Monkey"></div><span class="plus">+</span><div class="ic"><img src="img/h_silas.png" alt="Silas"></div><div class="hn"><b>Silas</b><span>Ice Monkey · 5.000 MM, nível 25</span></div></div>
+   <h5>Por quê</h5><ul><li>Herói de suporte feito para as Ice Monkeys: faz elas soltarem fragmentos de gelo, cria paredes de gelo na pista e deixa colocar um tier 5 de Ice a mais.</li><li>Ganha mais XP quanto mais Ice Monkeys estiverem no mapa.</li></ul>
+   <h5>Como farmar</h5><ul><li><b>Deflation num Expert:</b> todo o dinheiro em Ice logo no começo = 100% do XP para elas.</li><li>Super Brittle (5-x-x) para dano e Icicles (x-x-4), que é o par ideal do Silas.</li><li>Balão congelado só estoura com gelo, torres mágicas (Hot Magic) ou Tack com Hard Tacks.</li></ul></div>
+
+  <div class="tc"><div class="pair"><div class="ic txt">TACK</div><span class="plus">+</span><div class="ic"><img src="img/h_gwendolin.png" alt="Gwendolin"></div><div class="hn"><b>Gwendolin</b><span>Tack Shooter · grátis</span></div></div>
+   <div class="alt"><img src="img/h_geraldo.png" alt="">Alternativa: Geraldo (Sharpening Stone no nível 15 dá pierce e dano; Pickle Jar dá dano)</div>
+   <h5>Como farmar</h5><ul><li>O Tack dá conta sozinho com Inferno Ring (5-x-x) ou The Tack Zone (x-x-5).</li><li>Com Ice junto: ótimo combo, mas as tachinhas só estouram balão congelado com o knowledge <b>Hard Tacks</b>.</li><li>Se juntar as duas, deixe quase todo o dinheiro na torre que quer upar.</li></ul></div>
+
+  <div class="tc"><div class="pair"><div class="ic txt">SUB</div><span class="plus">+</span><div class="ic"><img src="img/h_brickell.png" alt="Admiral Brickell"></div><div class="hn"><b>Admiral Brickell</b><span>Monkey Sub · herói da água</span></div></div>
+   <h5>Por quê</h5><ul><li>Começo forte com as minas navais e fortalece as torres na água, incluindo o Sub.</li></ul>
+   <h5>Como farmar</h5><ul><li>Precisa de mapa com água perto da pista.</li><li>Pre-emptive Strike com Energizer e Bloontonium Reactor; Advanced Intel ajuda contra DDTs camuflados.</li><li>Se o Sub segurar sozinho, o Benjamin também serve.</li></ul></div>
+
+  <div class="tc"><div class="pair"><div class="ic"><img src="img/t_spike.png" alt="Spike Factory"></div><span class="plus">+</span><div class="ic txt">BENJA-<br>MIN</div><div class="hn"><b>Benjamin</b><span>Spike Factory</span></div></div>
+   <h5>Por quê</h5><ul><li>Com Perma-Spike, o Syphon Funding do Benjamin enfraquece os rounds mais cheios, e a Spike acumula espinhos com folga.</li><li>A Spike gosta de buffs de pierce e de torres que diminuem a quantidade de balões.</li></ul>
+   <h5>Como farmar</h5><ul><li>Coloque perto da <b>saída</b> da pista: ela precisa de tempo para empilhar espinhos.</li><li>Perma-Spike (x-x-5) e Spike Storm (x-4-x) ao longo do caminho.</li></ul></div>
+ </div>
+ <p class="note">Fontes: tier lists de 2026 (Pocket Gamer, towersdefense.org), Blooncyclopedia e comunidade da Steam. Ícones: Blooncyclopedia (CC BY-NC-SA), arte © Ninja Kiwi.</p>
+</div></section>
+
   </section>
 
 <style>
@@ -447,7 +491,7 @@ const rtxt=r=>r==null?'?':(r%1?String(r).replace('.',','):r);
 
 let owned=new Set(PRINT),hist=[],tab='x',sel=null;
 try{tab=localStorage.getItem('mk.tab')||'x';const L=JSON.parse(localStorage.getItem('mk.v2')||'null');if(L){owned=new Set(L.owned.filter(id=>BY[id]));my=L.my||{}}}catch(e){}
-{const k=location.hash.slice(1);if(TREES[k]||['prio','farm','xp','ach'].includes(k))tab=k;}
+{const k=location.hash.slice(1);if(TREES[k]||['prio','farm','xp','ach','tw'].includes(k))tab=k;}
 
 const inv=(t,row)=>N.filter(n=>n.t===t&&n.row<row&&owned.has(n.id)).length;
 function status(n){
@@ -468,12 +512,12 @@ function renderTabs(){
   document.getElementById('tabs').innerHTML=ORDER.map(t=>{
     const all=N.filter(n=>n.t===t),h=all.filter(n=>owned.has(n.id)).length;
     return`<button class="tab" role="tab" aria-selected="${t===tab}" data-t="${t}" style="${t===tab?'':'border-bottom:4px solid '+TREES[t].c}">${TREES[t].n}<small>${h}/${all.length}</small></button>`}).join('')+
-    `<button class="tab" role="tab" aria-selected="${tab==='prio'}" data-t="prio">Prioridades</button><button class="tab" role="tab" aria-selected="${tab==='farm'}" data-t="farm">Fazenda</button><button class="tab" role="tab" aria-selected="${tab==='xp'}" data-t="xp">XP</button><button class="tab" role="tab" aria-selected="${tab==='ach'}" data-t="ach">Conquistas</button>`;
+    `<button class="tab" role="tab" aria-selected="${tab==='prio'}" data-t="prio">Prioridades</button><button class="tab" role="tab" aria-selected="${tab==='farm'}" data-t="farm">Fazenda</button><button class="tab" role="tab" aria-selected="${tab==='xp'}" data-t="xp">XP</button><button class="tab" role="tab" aria-selected="${tab==='ach'}" data-t="ach">Conquistas</button><button class="tab" role="tab" aria-selected="${tab==='tw'}" data-t="tw">Torres</button>`;
 }
 
 function renderTree(){
   const board=document.getElementById('board');
-  const fm=['farm','xp','ach'].includes(tab);['farm','xp','ach'].forEach(p=>document.getElementById(p).style.display=tab===p?'block':'none');document.getElementById('prio').hidden=fm;document.querySelector('.side').style.display=fm?'none':'';document.querySelector('.wrap').style.gridTemplateColumns=fm?'minmax(0,1fr)':'';
+  const fm=['farm','xp','ach','tw'].includes(tab);['farm','xp','ach','tw'].forEach(p=>document.getElementById(p).style.display=tab===p?'block':'none');document.getElementById('prio').hidden=fm;document.querySelector('.side').style.display=fm?'none':'';document.querySelector('.wrap').style.gridTemplateColumns=fm?'minmax(0,1fr)':'';
   if(tab==='prio'||fm){board.hidden=true;return}
   board.hidden=false;
   const T=TREES[tab],RY=T.ry,nodes=N.filter(n=>n.t===tab),maxRow=Math.max(...nodes.map(n=>n.row));
@@ -712,7 +756,7 @@ function renderAch(){
 document.getElementById('alist').addEventListener('change',e=>{const l=e.target.closest('.ach');if(!l)return;AD[l.dataset.id]=e.target.checked;try{localStorage.setItem('mk.ach',JSON.stringify(AD))}catch(_){}renderAch()});
 renderAch();
 
-addEventListener('hashchange',()=>{const k=location.hash.slice(1);if((TREES[k]||['prio','farm','xp','ach'].includes(k))&&k!==tab){tab=k;render()}});
+addEventListener('hashchange',()=>{const k=location.hash.slice(1);if((TREES[k]||['prio','farm','xp','ach','tw'].includes(k))&&k!==tab){tab=k;render()}});
 renderLegend();render();
 
 (async()=>{try{
